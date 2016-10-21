@@ -1,7 +1,5 @@
-Welcome to Angrave's crowd-sourced System Programming wiki-book!
-This wiki is being built by students and faculty from the University of Illinois and is a crowd-source authoring experiment by Lawrence Angrave from CS @ Illinois.
-
-Rather than requiring an existing paper-based book this semester, we will build our own set of resources here.
+Forked from Lawrence Angrave from CS @ Illinois.
+https://github.com/angrave/SystemProgramming/wiki
 
 ## Exam Practice Questions
 Warning these are good practice but not comprehensive. The CS241 final assumes you fully understand and can apply all topics of the course. Questions will focus mostly but not entirely on topics that you have used in the lab and programming assignments.
