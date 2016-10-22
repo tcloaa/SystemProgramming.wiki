@@ -21,7 +21,7 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[C Programming, Part 2: Text Input And Output]]
 * [[C Programming, Part 3: Common Gotchas]]
 
-## Fork/Exed/Wait, Process
+## Fork, Process
 * [[Forking, Part 1: Introduction]]
 * [[Forking, Part 2: Fork, Exec, Wait]]
 * [[Process Control, Part 1: Wait macros, using signals]]
