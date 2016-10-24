@@ -1,6 +1,5 @@
 ## Phil's Recommendation
-The following link gives a better explanation.
-
+The following link gives a better explanation.  
 Virtual Memory: https://www.youtube.com/watch?v=qcBIvnQt0Bw
 
 ## What is Virtual Memory?
