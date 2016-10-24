@@ -8,7 +8,7 @@
 int filedes[2];
 pipe (filedes);
 
-
+//You must read from fd[0] and write from fd[1]
 printf("read from %d, write to %d\n", filedes[0], filedes[1]);
 ```
 

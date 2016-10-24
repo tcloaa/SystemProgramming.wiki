@@ -1,5 +1,5 @@
-## Pipe Gotchas (1)
-Here's a complete example that doesn't work! The child reads one byte at a time from the pipe and prints it out - but we never see the message! Can you see why?
+## Don't Work Example (1)
+What happens: The child reads one byte at a time from the pipe and prints it out - but we never see the message! 
 
 ```C
 #include <stdio.h>
