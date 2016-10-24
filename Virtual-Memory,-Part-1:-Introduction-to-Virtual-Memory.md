@@ -1,3 +1,8 @@
+## Phil's Recommendation
+The following link gives a better explanation.
+
+Virtual Memory: https://www.youtube.com/watch?v=qcBIvnQt0Bw
+
 ## What is Virtual Memory?
 
 In very simple embedded systems and early computers, processes directly access memory i.e. "Address 1234" corresponds to a particular byte stored in a particular part of physical memory.
