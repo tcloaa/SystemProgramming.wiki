@@ -1,6 +1,7 @@
 ## What is a pipe?
 
-A POSIX pipe is almost like its real counterpart - you can stuff bytes down one end and they will appear at the other end in the same order. Unlike real pipes however, the flow is always in the same direction, one file descriptor is used for reading and the other for writing. The `pipe` system call is used to create a pipe.
+A POSIX pipe is just like a "real pipe" - you can push bytes into one end and they will appear at the other end in the same order. 
+Unlike real pipes however, the flow is always in the same direction, one file descriptor is used for reading and the other for writing. The `pipe` system call is used to create a pipe.
 ```C
 int filedes[2];
 pipe (filedes);
