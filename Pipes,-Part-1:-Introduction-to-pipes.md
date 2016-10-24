@@ -4,8 +4,11 @@
 2. However, unlike real pipes, the flow of flow is always in the same direction (while for real pipe, water can flow in both directions!).  
 3. One file descriptor is used for reading and the other for writing. The system call `pipe` is used to create a pipe.
 ```C
+//classic pattern, always a pair of int, and then pipe() it
 int filedes[2];
 pipe (filedes);
+
+
 printf("read from %d, write to %d\n", filedes[0], filedes[1]);
 ```
 
@@ -27,21 +30,18 @@ int filedes[2];
 pipe (filedes);
 
 pid_t child = fork();
-if (child > 0) { /* I must be the parent */
+if (child > 0) { /* I am the parent */
     char buffer[80];
     int bytesread = read(filedes[0], buffer, sizeof(buffer));
     // do something with the bytes read    
 }
-```
-
-The child can then send a message back to the parent:
-```C
+//The child can then send a message back to the parent:
 if (child == 0) {
    write(filedes[1], "done", 4);
 }
 ```
 ## Can I use pipes inside a single process?
-Short answer: Yes, but I'm not sure why you would want to LOL!
+Yes, but it is meaningless!
 
 Here's an example program that sends a message to itself:
 ```C
@@ -68,8 +68,12 @@ int main() {
 }
 ```
 
-The problem with using a pipe in this fashion is that writing to a pipe can block i.e. the pipe only has a limited buffering capacity. If the pipe is full the writing process will block! The maximum size of the buffer is system dependent; typical values from  4KB upto 128KB.
+Problem: Block  
+Problem with using a pipe in this fashion:  
+Since the pipe only has a limited buffering capacity (say real pipe has finite length!), if the pipe is full, then the writing process will block!  
+The max size of the buffer is system-dependent; typical values from  4KB upto 128KB.  
 
+Example:
 ```C
 int main() {
     int fh[2];
