@@ -28,7 +28,7 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 The argument `void *(*start_routine) (void *)` is difficult to read! It means a pointer that takes a `void *` pointer and returns a `void *` pointer. It looks like a function declaration except that the name of the function is wrapped with `(* .... )`
 
 Here's the simplest example:
-```C
+```c
 #include <stdio.h>
 #include <pthread.h>
 // remember to set compilation option -pthread
@@ -44,6 +44,7 @@ int main() {
     while (1) {} // Loop forever
 }
 ```
+
 If we want to wait for our thread to finish use `pthread_join`
 ```C
 void *result;

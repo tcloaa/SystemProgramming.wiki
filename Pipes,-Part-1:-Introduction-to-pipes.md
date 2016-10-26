@@ -1,9 +1,10 @@
 ## What is a pipe?
 
-1. A POSIX pipe is just like a "real pipe" - you can push bytes into one end and they will appear at the other end in the same order.  
-2. However, unlike real pipes, the flow of flow is always in the same direction (while for real pipe, water can flow in both directions!).  
+1. ​A POSIX pipe is just like a "real pipe" - you can push bytes into one end and they will appear at the other end in the same order.
+2. ​However, unlike real pipes, the flow of flow is always in the same direction (while for real pipe, water can flow in both directions!).
 3. One file descriptor is used for reading and the other for writing. The system call `pipe` is used to create a pipe.
-```C
+
+```c
 //classic pattern, always a pair of int, and then pipe() it
 int filedes[2];
 pipe (filedes);
@@ -13,7 +14,8 @@ printf("read from %d, write to %d\n", filedes[0], filedes[1]);
 ```
 
 These file descriptors can be used with `read` -
-```C
+
+```c
 // To read...
 char buffer[80];
 int bytesread = read(filedes[0], buffer, sizeof(buffer));
@@ -25,7 +27,8 @@ write(filedes[1], "Go!", 4);
 
 ## How can I use pipe to communicate with a child process?
 A common method of using pipes is to create the pipe before forking your parent process.
-```C
+
+```c
 int filedes[2];
 pipe (filedes);
 
@@ -40,11 +43,13 @@ if (child == 0) {
    write(filedes[1], "done", 4);
 }
 ```
+
 ## Can I use pipes inside a single process?
 Yes, but it is meaningless!
 
 Here's an example program that sends a message to itself:
-```C
+
+```c
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -74,7 +79,8 @@ Since the pipe only has a limited buffering capacity (say real pipe has finite l
 The max size of the buffer is system-dependent; typical values from  4KB upto 128KB.  
 
 Example:
-```C
+
+```c
 int main() {
     int fh[2];
     pipe(fh);
