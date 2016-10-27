@@ -54,23 +54,27 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 
 ## Virtual Memory
 * [[Virtual Memory, Part 1: Introduction to Virtual Memory]]
+
+## Pipe
 * [[Pipes, Part 1: Introduction to pipes]]
 * [[Pipes, Part 2: Pipe programming secrets]]
-* [[Files, Part 1: Working with files]]
 
-## Week 10
+## Networking
 * [[ POSIX, Part 1: Error handling]]
 * [[ Networking, Part 1: Introduction]]
 * [[ Networking, Part 2: Using getaddrinfo ]]
 * [[ Networking, Part 3: Building a simple TCP Client ]]
-* [[ Programming Tricks, Part 1 ]]
-
-## Week 11
 * [[ Networking, Part 4: Building a simple TCP Server ]]
 * [[ Networking, Part 5: Shutting down ports, reusing ports and other tricks ]]
+* [[ Networking, Part 6: Creating a UDP server ]]
+
+## Scheduler
 * [[ Scheduling, Part 1: Scheduling Processes ]]
 * [[ Scheduling, Part 2: Scheduling Processes: Algorithms ]]
-* [[ Networking, Part 6: Creating a UDP server ]]
+
+## Week 11
+* [[Files, Part 1: Working with files]]
+* [[ Programming Tricks, Part 1 ]]
 * [[ Nonblocking I O, select(), and epoll ]]
 
 ## File System
