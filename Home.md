@@ -60,7 +60,6 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[Pipes, Part 2: Pipe programming secrets]]
 
 ## Networking
-* [[ POSIX, Part 1: Error handling]]
 * [[ Networking, Part 1: Introduction]]
 * [[ Networking, Part 2: Using getaddrinfo ]]
 * [[ Networking, Part 3: Building a simple TCP Client ]]
@@ -73,6 +72,7 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ Scheduling, Part 2: Scheduling Processes: Algorithms ]]
 
 ## Week 11
+* [[ POSIX, Part 1: Error handling]]
 * [[Files, Part 1: Working with files]]
 * [[ Programming Tricks, Part 1 ]]
 * [[ Nonblocking I O, select(), and epoll ]]
