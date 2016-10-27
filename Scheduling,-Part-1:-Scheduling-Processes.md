@@ -1,12 +1,10 @@
-## Scheduling
-
 # Thinking about scheduling.
 
 CPU Scheduling is the problem of efficiently selecting which process to run on a system's CPU cores. In a busy system there will be more ready-to-run processes than there are CPU cores, so the system kernel must evaluate which processes should be scheduled to run on the CPU and which processes should be placed in a ready queue to be executed later.
 
 The additional complexity of multi-threaded and multiple CPU cores are considered a distraction to this initial exposition so are ignored here.
 
-Another gotcha for non-native speakers is the dual meaings of "Time": The word "Time" can be used in both clock and elapsed duration context. For example "The arrival time of the first process was 9:00am." and, "The running time of the algorithm is 3 seconds".
+Another gotcha for non-native speakers is the dual meanings of "Time": The word "Time" can be used in both clock and elapsed duration context. For example "The arrival time of the first process was 9:00am." and, "The running time of the algorithm is 3 seconds".
 
 # How is scheduling measured and which scheduler is best?
 
@@ -15,32 +13,6 @@ Scheduling effects the performance of the system, specifically the *latency* and
 # What is arrival time?
 
 The time at which a process first arrives at the ready queue, and is ready to start executing. If a CPU is idle, the arrival time would also be the starting time of execution.
-
-# What are some well known scheduling algorithms?
-
-We will discuss four simple scheduling algorithms, Shortest Job First, First Come First Served, Priority and Round Robin.
-
-* Shortest Job First (SJF)
-
-The next process to be scheduled will be the process with the shortest total CPU time required. One disadvantage of this scheduler is that it needs to be clairvoyant. Note the SJF is not shortest _remaining_ time; processes are ordered by their total CPU needs not the remaining CPU need.
-
-SJF appears in both preemptive and non-preemptive versions. Preemptive SJF has the shortest total wait time when summed over all processes that have a known arrival time and execution time.
-
-Technical Note: A realistic SJF implementation would not use the total execution time of the process but the burst time (the total CPU time including future computational execution before the process will no longer be ready to run). The expected burst time can be estimated by using an exponentially decaying weighted rolling average based on the previous burst time but for this exposition we will simplify this discussion to use the total running time of the process as a proxy for the burst time.
-
-* First Come First Served (FCFS)
-
-Processes are scheduled in the order of arrival. One advantage of FCFS is that scheduling algorithm is simple: the ready queue is a just a FIFO (first in first out) queue.
-FCFS suffers from the Convoy effect (see below).
-
-* Priority
-
-Processes are scheduled in the order of priority value. For example a navigation process might be more important to execute than a logging process.
-
-* Round Robin (RR)
-
-Processes are scheduled in order of their arrival in the ready queue. However after a small time step a running process will be forcibly removed from the running state and placed back on the ready queue. This ensures that a long-running process can not starve all other processes from running.
-The maximum amount of time that a process can execute before being returned to the ready queue is called the time quanta. In the limit of large time quanta (where the time quanta is longer than the running time of all processes) round robin will be equivalent to FCFS.
 
 # What is preemption?
 
@@ -65,15 +37,32 @@ A process is placed on the ready queue when it is able to use a CPU. Some exampl
 
 Similar examples can be generated when considering threads.
 
-# What is 'wait time'? 
+# Some Measures
+
+`start_time` is the wall-clock start time of the process (CPU starts working on it)
+`end_time` is the end wall-clock of the process (CPU finishes the process)
+`run_time` is the total amount of CPU time required
+`arrival_time` is the time the process enters the scheduler (CPU may not start working on it)
+
+## What is 'turnaround time'?
+
+The total time from when you start the process to when it ends.
+
+`turnaround_time = end_time - arrival_time`
+
+## What is 'response time'?
+
+The total latency (time) that it takes from when the process arrives to when the CPU actually starts working on it.
+
+`response_time = start_time - arrival_time`
+
+## What is 'wait time'?
 
 Wait time is the *total* wait time i.e. the total time that a process is on the ready queue. A common mistake is to believe it is only the initial waiting time in the ready queue.
 
 If a CPU intensive process with no I/O takes 7 minutes of CPU time to complete but required 9 minutes of wall-clock time to complete we can conclude that it was placed on the ready-queue for 2 minutes. For those 2 minutes the process was ready to run but had no CPU assigned. It does not matter when the job was waiting, the wait time is 2 minutes.
 
-If  `Tstart` and `Tend` are the start and end wall-clock times of the process and `run_time` is the total amount of CPU time required then,
-
-`wait_time  = (Tend - Tstart) - run_time`
+`wait_time  = (end_time - start_time) - run_time`
 
 
 # What is the Convoy Effect?

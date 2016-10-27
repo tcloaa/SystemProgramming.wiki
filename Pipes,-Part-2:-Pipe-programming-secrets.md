@@ -120,6 +120,7 @@ Tip: Notice only the writer (not a reader) can use this signal.
 To inform the reader that a writer is closing their end of the pipe, you could write your own special byte (e.g. 0xff) or a message ( `"Bye!"`)
 
 Here's an example of catching this signal that does not work! Can you see why?
+
 ```C
 #include <stdio.h>
 #include <stdio.h>

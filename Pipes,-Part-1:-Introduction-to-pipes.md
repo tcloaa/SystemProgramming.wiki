@@ -13,37 +13,100 @@ pipe (filedes);
 printf("read from %d, write to %d\n", filedes[0], filedes[1]);
 ```
 
-These file descriptors can be used with `read` -
+These file descriptors can be used with 
+`write` 往管子`fd[1]`里写:
 
 ```c
-// To read...
-char buffer[80];
-int bytesread = read(filedes[0], buffer, sizeof(buffer));
-```
-And `write` - 
-```C
 write(filedes[1], "Go!", 4);
 ```
 
-## How can I use pipe to communicate with a child process?
-A common method of using pipes is to create the pipe before forking your parent process.
+
+And `read`从管子`fd[0]`里接受：
 
 ```c
-int filedes[2];
-pipe (filedes);
+char buffer[80];
+int bytesread = read(filedes[0], buffer, sizeof(buffer));
 
-pid_t child = fork();
-if (child > 0) { /* I am the parent */
-    char buffer[80];
-    int bytesread = read(filedes[0], buffer, sizeof(buffer));
-    // do something with the bytes read    
-}
-//The child can then send a message back to the parent:
-if (child == 0) {
-   write(filedes[1], "done", 4);
+//then do something with the received:
+```
+
+## How can I use pipe to communicate with a child process?
+A common method of using pipes is to `create the pipe before forking your parent process`.
+
+###Example 1
+
+```c
+#include <unistd.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+int main(){
+	int filedes[2];
+	pipe (filedes);
+	
+	pid_t child = fork();
+	if (child > 0) { /* I am the parent */
+	    char buffer[80];
+	    int bytesread = read(filedes[0], buffer, sizeof(buffer));
+	    // do something with the bytes read    
+	}
+	//The child can then send a message back to the parent:
+	if (child == 0) {
+	   write(filedes[1], "done", 4);
+	}
 }
 ```
 
+###Example 2
+
+If the parent wants to receive data from the child, it should close fd1, and the child should close fd0.  
+If the parent wants to send data to the child, it should close fd0, and the child should close fd1.  
+Since descriptors are shared between the parent and child, we should always be sure to close the end of pipe we aren't concerned with.   
+On a technical note, the EOF will never be returned if the unnecessary ends of the pipe are not explicitly closed.
+
+```c	
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <string.h>
+
+int main(void)
+{
+        int     fd[2], nbytes;
+        pid_t   childpid;
+        char    string[] = "Hello, world!\n";
+        char    readbuffer[80];
+
+        pipe(fd);
+        
+        if((childpid = fork()) == -1)
+        {
+                perror("fork");
+                exit(1);
+        }
+
+        if(childpid == 0)
+        {
+                /* Child process closes up input side of pipe */
+                close(fd[0]);
+
+                /* Send "string" through the output side of pipe */
+                write(fd[1], string, (strlen(string)+1));
+                exit(0);
+        }
+        else
+        {
+                /* Parent process closes up output side of pipe */
+                close(fd[1]);
+
+                /* Read in a string from the pipe */
+                nbytes = read(fd[0], readbuffer, sizeof(readbuffer));
+                printf("Received string: %s", readbuffer);
+        }
+        
+        return(0);
+}
+```
 ## Can I use pipes inside a single process?
 Yes, but it is meaningless!
 
@@ -94,5 +157,6 @@ int main() {
     return 0;
 }
 ```
+
 
 See [[Pipes, Part 2: Pipe programming secrets]]
