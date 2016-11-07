@@ -1,5 +1,6 @@
-## Don't Work Example (1)
-What happens: The child reads one byte at a time from the pipe and prints it out - but we never see the message! 
+## Not Work Example: while loop
+What happens:  
+The child reads one byte at a time from the pipe and prints it out - but we never see the message! 
 
 ```C
 #include <stdio.h>
@@ -10,17 +11,15 @@ What happens: The child reads one byte at a time from the pipe and prints it out
 int main() {
     int fd[2];
     pipe(fd);
-    //You must read from fd[0] and write from fd[1]
     printf("Reading from %d, writing to %d\n", fd[0], fd[1]);
 
     pid_t p = fork();
-    if (p > 0) {
-        /* I have a child therefore I am the parent*/
+    
+    if (p > 0) { /*parent*/
         write(fd[1],"Hi Child!",9);
-
-        /*don't forget your child*/
         wait(NULL);
-    } else {
+    } 
+    else {
         char buf;
         int bytesread;
         // read one byte at a time.
@@ -32,10 +31,13 @@ int main() {
 }
 
 ```
-The parent sends the bytes `H,i,(space),C...!` into the pipe (this may block if the pipe is full).
-The child starts reading the pipe one byte at a time. In the above case, the child process will read and print each character. However it never leaves the while loop! When there are no characters left to read it simply blocks and waits for more. 
+简单概括：因为卡在child while loop, 所以没有成功flush出去，所以看不见
 
-The call `putchar` writes the characters out but we never flush the `stdout` buffer. i.e. We have transferred the message from one process to another but it has not yet been printed. To see the message we could flush the buffer e.g. `fflush(stdout)` (or `printf("\n")` if the output is going to a terminal). A better solution would also exit the loop by checking for an end-of-message marker,
+The parent sends the bytes `H,i,(space),C,h,i,l,d,!` into the pipe (this may block if the pipe is full).
+The child starts reading the pipe one byte at a time. In the above case, the child process is expected to read and print each character. However it never leaves the while loop! When there are no characters left to read it simply blocks and waits for more. 
+
+The call `putchar` writes the characters out but we never `flush` the `stdout` buffer. i.e. We have transferred the message from one process to another but it has not yet been printed. To see the message we could flush the buffer e.g. `fflush(stdout)` (or `printf("\n")` if the output is going to a terminal). A better solution would also exit the loop by checking for an end-of-message marker,
+
 ```C
         while ((bytesread = read(fd[0], &buf, 1)) > 0) {
             putchar(buf);
@@ -66,10 +68,13 @@ int main() {
     fprintf(f, "Name:%s Score:%d\n", name, score);
     fclose(f);
 ```
-For writing to files this is unnecessary - just use `fopen` which does the same as `open` and `fdopen`
-However for pipes, we already have a file descriptor - so this is great time to use `fdopen`!
+For writing to files this is unnecessary - just use `fopen`, which does the same as `open` and `fdopen`.  
 
-Here's a complete example using pipes that almost works! Can you spot the error? Hint: The parent never prints anything!
+However for pipes, we already have a file descriptor - so this is great time to use `fdopen`, 就不需要filename了!
+
+## Not Work Example (2): \n
+What happens:  
+The parent never prints anything!
 
 ```C
 #include <unistd.h>
@@ -93,8 +98,12 @@ int main() {
     return 0;
 }
 ```
-Note the (unnamed) pipe resource will disappear once both the child and parent have exited. In the above example the child will send the bytes and the parent will receive the bytes from the pipe. However, no end-of-line character is ever sent, so `fscanf` will continue to ask for bytes because it is waiting for the end of the line i.e. it will wait forever! The fix is to ensure we send a newline character, so that `fscanf` will return.
+Note the (unnamed) pipe resource will disappear once both the child and parent have exited. In the above example the child will send the bytes and the parent will receive the bytes from the pipe.  
+
+However, no end-of-line character is ever sent, so `fscanf` will continue to ask for bytes because it is waiting for the end of the line i.e. it will wait forever! The fix is to ensure we send a newline character, so that `fscanf` will return.
+
 ```C
+//in child process
 change:   fprintf(writer, "Score %d", 10 + 10);
 to:       fprintf(writer, "Score %d\n", 10 + 10);
 ```
@@ -110,16 +119,18 @@ Otherwise the child would attempt to read its own data intended for the parent (
 
 ## Closing pipes gotchas
 
-Processes receive the signal SIGPIPE when no process is listening! From the pipe(2) man page - 
-```
-If all file descriptors referring to the read end of a pipe have been closed,
- then a write(2) will cause a SIGPIPE signal to be generated for the calling process. 
-```
+Processes receive the signal `SIGPIPE` when no process is listening! From the pipe(2) man page - 
+
+
+If all file descriptors referring to the read end of a pipe have been closed, then a write(2) will cause a SIGPIPE signal to be generated for the calling process. 
 
 Tip: Notice only the writer (not a reader) can use this signal.
 To inform the reader that a writer is closing their end of the pipe, you could write your own special byte (e.g. 0xff) or a message ( `"Bye!"`)
 
-Here's an example of catching this signal that does not work! Can you see why?
+很好的解释：你从管子里写的东西不能被read了，没end了, meaning (nothing written to the pipe) can be read, 自动触发`SIGPIPE`.
+
+
+## Not Work Example (3): 无法触发SIGPIPE
 
 ```C
 #include <stdio.h>
@@ -132,31 +143,41 @@ void no_one_listening(int signal) {
 }
 
 int main() {
-    signal(SIGPIPE, no_one_listening);
+	//if catch this signal, then call function
+	 signal(SIGPIPE, no_one_listening);    
+	 
     int filedes[2];
-    
     pipe(filedes);
+    
     pid_t child = fork();
     if (child > 0) { 
         /* I must be the parent. Close the listening end of the pipe */
         /* I'm not listening anymore!*/
         close(filedes[0]);
-    } else {
+    } 
+    else {
         /* Child writes messages to the pipe */
         write(filedes[1], "One", 3);
-        sleep(2);
-        // Will this write generate SIGPIPE ?
-        write(filedes[1], "Two", 3);
+        
+        sleep(2);//parent may have already closed filedes[0]
+        
+       
+        write(filedes[1], "Two", 3);// // Will this write generate SIGPIPE ?
         write(1, "Done\n", 5);
     }
     return 0;
 }
 ```
+
+错误：child process 有个自己的reader，因为fork了! `filedes[1]`  
+
 The mistake in above code is that there is still a reader for the pipe! The child still has the pipe's first file descriptor open and remember the specification? All readers must be closed.
 
-When forking, _It is common practice_ to close the unnecessary (unused) end of each pipe in the child and parent process. For example the parent might close the reading end and the child might close the writing end (and vice versa if you have two pipes)
+When forking, _It is common practice_ to close the unnecessary (unused) end of each pipe in the child and parent process.   
+For example 一上来家长先关闭write end `filedes[0]`, 儿子先关闭read end 'filedes[1]`(and vice versa if you have two pipes).
 
 ## The lifetime of pipes
-Unnamed pipes (the kind we've seen up to this point) live in memory (do not take up any disk space) and are a simple and efficient form of inter-process communication (IPC) that is useful for streaming data and simple messages. Once all processes have closed, the pipe resources are freed.
+Unnamed pipes (the kind we've seen up to this point) live in memory (do not take up any disk space) and are a simple and efficient form of inter-process communication (IPC) that is useful for streaming data and simple messages.   
+`Once all processes have closed, the pipe resources are freed.`
 
 An alternative to _unamed_ pipes is _named_ pipes created using `mkfifo` - more about these in a future lecture.

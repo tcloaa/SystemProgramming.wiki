@@ -11,28 +11,37 @@ In modern systems, this is no longer the case. Instead each process is isolated;
 The Memory Management Unit is part of the CPU. It converts a virtual memory address into a physical address. The MMU may also interrupt the CPU if there is currently no mapping from a particular virtual address to a physical address or if the current CPU instruction attempts to write to location that the process only has read-access.
 
 ## So how do we convert a virtual address into a physical address?
+
+- 1个bit只有0/1
+- 32 bit machine: 每个指针的长度是32bit, 所以有2^32个地址表示方法
+- 所以能表示约4GB range 的地址 
+ 
 Imagine you had a 32 bit machine. Pointers can hold 32 bits i.e. they can address 2^32 different locations i.e. 4GB of memory (we will be following the standard convention of one address can hold one byte).
 
 Imagine we had a large table - here's the clever part - stored in memory! For every possible address (all 4 billion of them) we will store the 'real' i.e. physical address. Each physical address will need 4 bytes (to hold the 32 bits).
 This scheme would require 16 billion bytes to store all of entries. Oops - our lookup scheme would consume all of the memory that we could possibly buy for our 4GB machine.
 We need to do better than this. Our lookup table better be smaller than the memory we have otherwise we will have no space left for our actual programs and operating system data.
 The solution is to chunk memory into small regions called 'pages' and 'frames' and use a lookup table for each page.
-# What is a page? How many of them are there?
+# Page
 
-A page is a block of virtual memory. A typical block size on Linux operating system is 4KB (i.e. 2^12 addresses), though you can find examples of larger blocks.
+A page is a block of virtual memory.  
+A typical block size on Linux operating system is 4KB，所以能表示2^12个地址, though you can find examples of larger blocks.
 
 So rather than talking about individual bytes we can talk about blocks of 4KBs. Each block is called a page. We can also number our pages ("Page 0" "Page 1" etc)
 
-## EX: How many pages are there in a 32bit machine (assume page size of 4KB)?
+## 问: How many pages are there in a 32bit machine (assume page size of 4KB)?
 Answer: 2^32 address / 2^12 = 2^20 pages.
 
 Remember that 2^10 is 1024, so 2^20 is a bit more than one million.
 
 For a 64 bit machine, 2^64 / 2^12 = 2^52, which is roughly 10^15 pages.
-## What is a frame?
-A frame (or sometimes called a 'page frame') is a block of _physical memory_ or RAM (=Random Access Memory). This kind of memory is occasionally called 'primary storage' (and contrasted with slower, secondary storage such as spinning disks that have lower access times)
 
-A frame is the same number of bytes as a virtual page. If a 32 bit machine has 2^32 (4GB) of RAM, then there will be the same number of them in the addressable space of the machine. It's unlikely that a 64 bit machine will ever have 2^64 bytes of RAM - can you see why?
+#Frame: 一小块RAM
+A frame is `a block of` _physical memory_ or RAM (=Random Access Memory). 所有的frame 拼凑在一起就叫RAM.   
+This kind of memory is occasionally called 'primary storage' (and contrasted with slower, secondary storage such as spinning disks that have lower access times)
+
+A frame is the same number of bytes as a virtual page.  
+If a 32 bit machine has 2^32 (4GB) of RAM, then there will be the same number of them in the addressable space of the machine. It's unlikely that a 64 bit machine will ever have 2^64 bytes of RAM - can you see why?
 
 ## What is a page table and how big is it?
 A page table is a mapping between a page to the frame.
@@ -46,7 +55,7 @@ For a 64 bit machine with 4KB pages, each entry needs 52 bits. Let's round up to
 
 In 64 bit architectures memory addresses are sparse, so we need a mechanism to reduce the page table size, given that most of the entries will never be used.
 
-## What is the offset and how is it used?
+#OFFSET：找到frame后，去哪个地方？
 Remember our page table maps pages to frames, but each page is a block of contiguous addresses. How do we calculate which particular byte to use inside a particular frame? The solution is to re-use the lowest bits of the virtual memory address directly. For example, suppose our process is reading the following address-
 ```VirtualAddress = 11110000111100001111000010101010 (binary)```
 

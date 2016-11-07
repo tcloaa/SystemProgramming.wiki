@@ -4,6 +4,19 @@ Imagine you had a key-value map data structure which is used by many threads. Mu
 
 The is an example of the _Reader Writer Problem_. Namely how can we efficiently synchronize multiple readers and writers such that multiple readers can read together but a writer gets exclusive access?
 
+
+1. There can be multiple active readers  
+True (you don't change the content, so this is all good)
+2. There can be multiple active writers  
+False (you don't want to start writing over each other)
+3. When there is an active writer the number of active readers must be zero  
+True (you can't try to change what someone is reading while they're reading it)
+4. If there is an active reader the number of active writers must be zero  
+True (you can't read while someone is modifying what you're reading)
+5. A writer must wait until the current active readers have finished  
+True (it does get priority over future readers, though)
+
+### Not good enough: 即使没有data corruption
 An incorrect attempt is shown below ("lock" is a shorthand for `pthread_mutex_lock`):
 
 <table><tr><td>
@@ -23,9 +36,9 @@ write() {
 }
 </pre></td></tr></table>
 
-At least our first attempt does not suffer from data corruption (readers must wait while a writer is writing and vice versa)! However readers must also wait for other readers. So let's try another implementation..
+Not good: Reader 竟然要等reader!
 
-Attempt #2:
+### Incorrect
 <table><tr><td>
 <pre>read() {
   while(writing) {/*spin*/}
@@ -43,8 +56,15 @@ Attempt #2:
 }
 </pre></td></tr></table>
 
-Our second attempt suffers from a race condition - imagine if two threads both called `read` and `write` (or both called write) at the same time. Both threads would be able to proceed! Secondly, we can have multiple readers and multiple writers, so lets keep track of the total number of readers or writers. Which brings us to attempt #3,
+错在：race condition   
+- P1 call `read`, P2 call `write`  
+- sdf
 
+imagine if two threads both called `read` and `write` (or both called write) at the same time. Both threads would be able to proceed! Secondly, we can have multiple readers and multiple writers,   
+
+so lets keep track of the total number of readers or writers. Which brings us to attempt #3,
+
+### 也不好
 <table><tr><td>
 <pre>read() {
   lock(&m)

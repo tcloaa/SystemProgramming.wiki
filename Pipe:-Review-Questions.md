@@ -1,7 +1,9 @@
 > Question numbers subject to change
 
 ## Q1
-Fill in the blanks to make the following program print 123456789. If `cat` is given no arguments it simply prints its input until EOF. Bonus: Explain why the `close` call below is necessary.
+Fill in the blanks to make the following program print 123456789. If `cat` is given no arguments it simply prints its input until EOF.   
+Bonus: Explain why the `close` call below is necessary.
+
 ````C
 int main() {
   int i = 0;
@@ -16,7 +18,8 @@ int main() {
       close(  ______ );
       dup2( fds[0],  ______);
       execlp( "cat", "cat",  ______ );
-      perror("exec"); exit(1);
+      perror("exec"); 
+      exit(1);
     }
     waitpid(pid, NULL, 0);
   }
@@ -24,6 +27,29 @@ int main() {
 }
 ````
 
+
+````C
+int main() {
+  int i = 0;
+  while(++i < 10) {
+    pid_t pid = fork();
+    if(pid == 0) { /* child */
+      char buffer[16];
+      sprintf(buffer, ______,i);
+      int fds[ ______];
+      pipe( fds);
+      write( fds[1], ______,______ ); // Write the buffer into the pipe
+      close(  ______ );
+      dup2( fds[0],  ______);
+      execlp( "cat", "cat",  ______ );
+      perror("exec"); 
+      exit(1);
+    }
+    waitpid(pid, NULL, 0);
+  }
+  return 0;
+}
+````
 ## Q2
 Use POSIX calls `fork` `pipe` `dup2` and `close` to implement an autograding program. Capture the standardoutput of a child process into a pipe. The child process should `exec` the program `./test` with no additional arguments (other than the process name). In the parent process read from the pipe: Exit the parent process as soon as the captured output contains the ! character. Before exiting the parent process send SIGKILL to the child process. Exit 0 if the output contained a !. Otherwise if the child process exits causing the pipe write end to be closed, then exit with a value of 1. Be sure to close the unused ends of the pipe in the parent and child process
 
