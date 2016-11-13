@@ -1,6 +1,11 @@
-Big idea: Forget names of files: The 'inode' is the file.  
+Big idea:   
+`Forget names of files: The 'inode' is the file/directory.  `
 
-It is common to think of the file name as the 'actual' file. It's not! Instead consider the inode as the file. The inode holds the meta-information (last accessed, ownership, size) and points to the disk blocks used to hold the file contents.
+It is common to think of the file name as the 'actual' file. 
+
+Actually, it's not! 
+
+Instead, we consider `the inode as the file/directory`. The inode holds the meta-information (last accessed, ownership, size) and points to the disk blocks used to hold the file contents.
 
 ## So... How do we implement a directory?
 A directory is just a mapping of names to inode numbers.
@@ -17,13 +22,16 @@ $ ls -i
 From C, call one of the stat functions (introduced below).
 
 ## How do I find out meta-information about a file (or directory)?
-Use the stat calls. For example, to find out when my 'notes.txt' file was last accessed -
+Use the stat calls. 
+
+For example, to find out when (什么时候) my 'notes.txt' file was last accessed -
+
 ```C
    struct stat s;
    stat("notes.txt", & s);
    printf("Last accessed %s", ctime(s.st_atime));
 ```
-There are actually three versions of `stat`;
+And there are actually three versions of `stat`;
 
 ```C
        int stat(const char *path, struct stat *buf);
@@ -32,6 +40,7 @@ There are actually three versions of `stat`;
 ```
 
 For example you can use `fstat` to find out the meta-information about a file if you already have an file descriptor associated with that file
+
 ```C
    FILE *file = fopen("notes.txt", "r");
    int fd = fileno(file); /* Just for fun - extract the file descriptor from a C FILE struct */
@@ -43,6 +52,7 @@ For example you can use `fstat` to find out the meta-information about a file if
 The third call 'lstat' we will discuss when we introduce symbolic links.
 
 In addition to access,creation, and modified times, the stat structure includes the inode number, length of the file and owner information.
+
 ```C
 struct stat {
                dev_t     st_dev;     /* ID of device containing file */
@@ -63,7 +73,10 @@ struct stat {
 
 ## How do I list the contents of a directory ?
 Let's write our own version of 'ls' to list the contents of a directory.
+
 ```C
+//call "ls xxx/xxx/xxx"
+
 #include <stdio.h>
 #include <dirent.h>
 #include <stdlib.h>

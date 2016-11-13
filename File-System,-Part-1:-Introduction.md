@@ -15,14 +15,16 @@ The design of a file system is difficult problem because there many high-level d
 Not all filesystems natively support all of these goals. For example, many filesystems do not automatically compress rarely-used files
 
 ## What are `.`, `..`, and `...`?
-`.` represents the current directory  
+`.` represents the current directory  `cd .`
 
-`..` represents the parent directory  
+`..` represents your parent directory `cd ..`  
 
 `...` is NOT a valid representation of any directory (this not the grandparent directory)
 
 ## What are absolute and relative paths?
-Absolute paths are paths that start from the 'root node' of your directory tree. Relative paths are paths that start from your current position in the tree.
+Absolute paths are paths that start from the `root node` of your directory tree.  
+
+Relative paths are paths that start from `your current position` in the tree.
 
 ## What are some examples of relative and absolute paths?
 If you start in your home directory ("~" for short), then `Desktop/cs241` would be a relative path. Its absolute path counterpart might be something like `/Users/[yourname]/Desktop/cs241`.
@@ -30,12 +32,12 @@ If you start in your home directory ("~" for short), then `Desktop/cs241` would 
 ## How do I simplify `a/b/../c/./`?
 Remember that `..` means 'parent folder' and that `.` means 'current folder'.
 
-Example: `a/b/../c/./`
-- Step 1: `cd a` (in a)
-- Step 2: `cd b` (in a/b)
-- Step 3: `cd ..` (in a, because .. represents 'parent folder')
-- Step 4: `cd c` (in a/c)
-- Step 5: `cd .` (in a/c, because . represents 'current folder')
+Example: `a/b/../c/./`  
+- Step 1: `cd a` (in a)  
+- Step 2: `cd b` (in a/b)  
+- Step 3: `cd ..` (back to `a`, because `..` represents 'parent folder')  
+- Step 4: `cd c` (in `a/c`)  
+- Step 5: `cd .` (in `a/c`, because `.` represents 'current folder')  
 
 Thus, this path can be simplified to `a/c`.
 
@@ -52,7 +54,7 @@ To support virtual memory, so we can page stuff in and out of memory.
 * File data (inode)
 
 ## What are the traditional permissions: user – group – other permissions for a file?
-Some common file permissions include:
+Some common file permissions include:  
 * 755: `rwx r-x r-x`
 
 user: `rwx`, group: `r-x`, others: `r-x`
@@ -65,9 +67,9 @@ user: `rw-`, group: `r--`, others: `r--`
 User can read and write. Group and others can only read.
 
 ## What are the the 3 permission bits for a regular file for each role?
-* Read (most significant bit)  
-* Write (2nd bit)  
-* Execute (least significant bit)
+* Read (first bit)  
+* Write (second bit)  
+* Execute (third bit)
 
 ## What do "644" "755" mean?
 These are examples of permissions in octal format (base 8). Each octal digit corresponds to a different role (user, group, world).
