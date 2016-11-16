@@ -20,13 +20,15 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[C Programming, Part 1: Introduction]]
 * [[C Programming, Part 2: Text Input And Output]]
 * [[C Programming, Part 3: Common Gotchas]]
+* [[C Programming, Part 4: Debugging]]
+* [[ Programming Tricks, Part 1 ]]
 
 ## Fork, Process
 * [[Forking, Part 1: Introduction]]
 * [[Forking, Part 2: Fork, Exec, Wait]]
 * [[Process Control, Part 1: Wait macros, using signals]]
 
-## Memory
+## Memory Allocation
 * [[Memory, Part 1: Heap Memory Introduction]]
 * [[Memory, Part 2: Implementing a Memory Allocator]]
 * [[Memory, Part 3: Smashing the Stack Example]]
@@ -71,12 +73,6 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ Scheduling, Part 1: Scheduling Processes ]]
 * [[ Scheduling, Part 2: Scheduling Processes: Algorithms ]]
 
-## Week 11
-* [[ POSIX, Part 1: Error handling]]
-* [[Files, Part 1: Working with files]]
-* [[ Programming Tricks, Part 1 ]]
-* [[ Nonblocking I O, select(), and epoll ]]
-
 ## File System
 * [[ File System, Part 1: Introduction ]]
 * [[ File System, Part 2: Files are inodes (everything else is just data...) ]]
@@ -86,22 +82,16 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ File System, Part 6: Memory mapped files and Shared memory ]]
 * [[ File System, Part 7: Scalable and Reliable Filesystems ]]
 * [[ File System, Part 8: Removing preinstalled malware from an Android device ]]
+* [[ File System, Part 9: Disk blocks example ]]
 
-## Week 14
+## Signals
 * [[ Signals, Part 2: Pending Signals and Signal Masks ]]
 * [[ Signals, Part 3: Raising signals ]]
 * [[ Signals, Part 4: Sigaction ]]
 * [[ Nonblocking I O, select(), and epoll ]]
 
-## Week 15
+## Miscellaneous
 * [[ RPC, Part 1: Introduction to Remote Procedure Calls ]]
-* [[ File System, Part 8: Disk blocks example ]]
-
-
-## Other content
-
-* [[C Programming, Part 4: Debugging]]
-* [[#Example Markdown]]
-* [[ System Programming Short Stories and Songs ]]
-
+* [[ POSIX, Part 1: Error handling]]
+* [[Files, Part 1: Working with files]]
 
