@@ -23,21 +23,26 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[C Programming, Part 4: Debugging]]
 * [[ Programming Tricks, Part 1 ]]
 
-## Fork, Process
-* [[Forking, Part 1: Introduction]]
-* [[Forking, Part 2: Fork, Exec, Wait]]
-* [[Process Control, Part 1: Wait macros, using signals]]
-
 ## Memory Allocation
 * [[Memory, Part 1: Heap Memory Introduction]]
 * [[Memory, Part 2: Implementing a Memory Allocator]]
 * [[Memory, Part 3: Smashing the Stack Example]]
 
+## Fork, Process
+* [[Forking, Part 1: Introduction]]
+* [[Forking, Part 2: Fork, Exec, Wait]]
+
+## Fork Signal
+* [[Process Control, Part 1: Wait macros, using signals]]
+* [[ Signals, Part 2: Pending Signals and Signal Masks ]]
+* [[ Signals, Part 3: Raising signals ]]
+* [[ Signals, Part 4: Sigaction ]]
+* [[ Nonblocking I O, select(), and epoll ]]
+
 
 ## Thread
 * [[Pthreads, Part 1: Introduction]]
 * [[Pthreads, Part 2: Usage in Practice]]
-
 
 ## Thread Synchronization
 * [[Synchronization, Part 1: Mutex Locks]]
@@ -84,11 +89,6 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ File System, Part 8: Removing preinstalled malware from an Android device ]]
 * [[ File System, Part 8: Disk blocks example ]]
 
-## Signals
-* [[ Signals, Part 2: Pending Signals and Signal Masks ]]
-* [[ Signals, Part 3: Raising signals ]]
-* [[ Signals, Part 4: Sigaction ]]
-* [[ Nonblocking I O, select(), and epoll ]]
 
 ## Miscellaneous
 * [[ RPC, Part 1: Introduction to Remote Procedure Calls ]]
