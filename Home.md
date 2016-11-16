@@ -82,7 +82,7 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ File System, Part 6: Memory mapped files and Shared memory ]]
 * [[ File System, Part 7: Scalable and Reliable Filesystems ]]
 * [[ File System, Part 8: Removing preinstalled malware from an Android device ]]
-* [[ File System, Part 9: Disk blocks example ]]
+* [[ File System, Part 8: Disk blocks example ]]
 
 ## Signals
 * [[ Signals, Part 2: Pending Signals and Signal Masks ]]
