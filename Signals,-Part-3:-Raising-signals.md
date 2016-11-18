@@ -1,6 +1,7 @@
 ## How do I send a signal to a process from the shell?
 You already know one way to send a `SIG_INT` just type `CTRL-C` 
 From the shell you can use `kill` (if you know the process id) and `killall` (if you know the process name)
+
 ```
 # First let's use ps and grep to find the process we want to send a signal to
 $ ps au | grep myprogram
@@ -15,6 +16,7 @@ $ kill -9 4409
 ```
 
 `killall` is similar except that it matches by program name. The next two example, sends a `SIGINT` and then `SIGKILL` to terminate the processes that are running `myprogram`
+
 ```
 # Send SIGINT (SIGINT can be ignored)
 $ killall -SIGINT myprogram
@@ -24,6 +26,7 @@ $ killall -9 myprogram
 ```
 ## How do I send a signal to a process from the running C program?
 Use `raise` or `kill`
+
 ```C
 int raise(int sig); // Send a signal to myself!
 int kill(pid_t pid, int sig); // Send a signal to another process

@@ -8,6 +8,7 @@ You can use system call `sigaction` to set the current handler for a signal or r
 int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact);
 ```
 The sigaction struct includes two callback functions (we will only look at the 'handler' version), a signal mask and a flags field -
+
 ```C
 struct sigaction {
                void     (*sa_handler)(int);
@@ -19,11 +20,13 @@ struct sigaction {
 ## How do I convert a `signal` call into the equivalent `sigaction` call?
 
 Suppose you installed a signal handler for the alarm signal,
+
 ```C
 signal(SIGALRM, myhandler);
 ```
 
 The equivalent `sigaction` code is:
+
 ```C
 struct sigaction sa; 
 sa.sa_handler = myhandler;
@@ -46,6 +49,7 @@ Sigwait can be used to read one pending signal at a time. `sigwait` is used to s
 One advantage of writing a custom signal handling thread (such as the example below) rather than a callback function is that you can now use many more C library and system functions that otherwise could not be safely used in a signal handler because they are not async signal-safe.
  
 Based on `http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html`
+
 ```C
 static sigset_t   signal_mask;  /* signals to block         */
 
