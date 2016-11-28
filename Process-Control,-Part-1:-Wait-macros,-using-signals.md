@@ -21,6 +21,17 @@ else { /* I am the child */
   execl("/bin/ls", "/bin/ls", ".", (char *) NULL); // "ls ."
 }
 ```
+## Macro
+For more details, `man waitpid`.
+
+* `WIFEXITED(status)`
+* `WEXITSTATUS(status)`
+
+*  `WIFSIGNALED(status)`  
+returns true if the child process was terminated by a signal.
+* `WTERMSIG(status)`  
+ returns the number of the signal that caused the child process to terminate.  This macro should be employed only if WIFSIGNALED returned true.
+
 
 ## Pause & Resume process by sending signals
 * `SIGSTOP` : temporarily pause a running process

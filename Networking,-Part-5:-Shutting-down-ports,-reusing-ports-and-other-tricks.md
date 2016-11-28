@@ -16,10 +16,9 @@ By default, after a socket is closed the port enters a time-out state during whi
 This behavior can be disabled by setting the socket option REUSEPORT before bind-ing to a port:
 
 ```C
-    int optval = 1;
-    setsockopt(sock_fd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
-
-    bind(sock_fd, ...);
+int optval = 1;
+setsockopt(sock_fd, SOL_SOCKET, SO_REUSEPORT, &optval,sizeof(optval));
+bind(sock_fd, ...);
 ```
 
 ## Can a TCP client bind to a particular port?
@@ -50,37 +49,40 @@ We've already seen `getaddrinfo` that can build a linked list of addrinfo entrie
           clientaddrsize, host, sizeof(host), port, sizeof(port),
           NI_NUMERICHOST | NI_NUMERICSERV);
 ```
-Todo: Discuss NI_MAXHOST and NI_MAXSERV, and NI_NUMERICHOST 
+Todo: Discuss `NI_MAXHOST` and `NI_MAXSERV`, and `NI_NUMERICHOST` 
 
 ## getnameinfo Example: What's my IP address?
 
 To obtain a linked list of IP addresses of the current machine use `getifaddrs` which will return a linked list of IPv4 and IPv6 IP addresses (and potentially other interfaces too). We can examine each entry and use `getnameinfo` to print the host's IP address.
 The  ifaddrs struct includes the family but does not include the sizeof the struct. Therefore we need to manually determine the struct sized based on the family (IPv4 v IPv6)
+
 ```C
  (family == AF_INET) ? sizeof(struct sockaddr_in) : sizeof(struct sockaddr_in6)
 ```
 The complete code is shown below.
+
 ```C
-    int required_family = AF_INET; // Change to AF_INET6 for IPv6
-    struct ifaddrs *myaddrs, *ifa;
-    getifaddrs(&myaddrs);
-    char host[256], port[256];
-    for (ifa = myaddrs; ifa != NULL; ifa = ifa->ifa_next) {
-        int family = ifa->ifa_addr->sa_family;
-        if (family == required_family && ifa->ifa_addr) {
-            if (0 == getnameinfo(ifa->ifa_addr,
-                                (family == AF_INET) ? sizeof(struct sockaddr_in) :
-                                sizeof(struct sockaddr_in6),
-                                host, sizeof(host), port, sizeof(port)
-                                 , NI_NUMERICHOST | NI_NUMERICSERV  ))
-                puts(host);
-            }
+int required_family = AF_INET; // Change to AF_INET6 for IPv6
+struct ifaddrs *myaddrs, *ifa;
+getifaddrs(&myaddrs);
+char host[256], port[256];
+for (ifa = myaddrs; ifa != NULL; ifa = ifa->ifa_next) {
+    int family = ifa->ifa_addr->sa_family;
+    if (family == required_family && ifa->ifa_addr) {
+        if (0 == getnameinfo(ifa->ifa_addr,
+                            (family == AF_INET) ? sizeof(struct sockaddr_in) :
+                            sizeof(struct sockaddr_in6),
+                            host, sizeof(host), port, sizeof(port)
+                             , NI_NUMERICHOST | NI_NUMERICSERV  ))
+            puts(host);
         }
+    }
 ```
 ## What's my machine's IP address (shell version)
 
 Answer: use `ifconfig` (or Windows's ipconfig)
 However this command generates a lot of output for each interface, so we can filter the output using grep
+
 ```
 ifconfig | grep inet
 

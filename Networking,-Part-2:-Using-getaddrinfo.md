@@ -1,6 +1,7 @@
-## How do I use `getaddrinfo` to convert the hostname into an IP address?
+## `getaddrinfo` convert the hostname （www.illinois.edu） into an IP address
 
 The function `getaddrinfo` can convert a human readable domain name (e.g. `www.illinois.edu`) into an IPv4 and IPv6 address. In fact it will return a linked-list of addrinfo structs:
+
 ```C
 struct addrinfo {
     int              ai_flags;
@@ -14,7 +15,12 @@ struct addrinfo {
 };
 ```
 
-It's very easy to use. For example, suppose you wanted to find out the numeric IPv4 address of a webserver at www.bbc.com. We do this in two stages. First use getaddrinfo to build a linked-list of possible connections. Secondly use `getnameinfo` to convert the binary address into a readable form.
+For example, suppose you wanted to find out the numeric IPv4 address of a webserver at www.bbc.com. 
+
+We do this in two stages:
+ 
+1. First use getaddrinfo to build a linked-list of possible connections.   
+2. Secondly use `getnameinfo` to convert the binary address into a readable form.
 
 ```C
 #include <stdio.h>
@@ -23,7 +29,8 @@ It's very easy to use. For example, suppose you wanted to find out the numeric I
 #include <sys/socket.h>
 #include <netdb.h>
 
-struct addrinfo hints, *infoptr; // So no need to use memset global variables
+struct addrinfo hints;
+struct addrinfo* infoptr; // So no need to use memset global variables
 
 int main() {
   hints.ai_family = AF_INET; // AF_INET means IPv4 only addresses
@@ -47,7 +54,9 @@ int main() {
   return 0;
 }
 ```
+
 Typical output:
+
 ```
 212.58.244.70
 212.58.244.71
@@ -62,7 +71,9 @@ DNS by itself is fast but not secure. DNS requests are not encrypted and suscept
 
 ## How do I connect to a TCP server (e.g. web server?)
 TODO
-There are three basic system calls you need to connect to a remote machine:
+
+There are 3 basic system calls you need to connect to a remote machine:
+
 ```
 getaddrinfo -- Determine the remote addresses of a remote host
 socket  -- Create a socket
@@ -83,12 +94,14 @@ connect(sockfd, p->ai_addr, p->ai_addrlen)
 ## How do I free the memory allocated for the linked-list of addrinfo structs?
 
 As part of the clean up code call `freeaddrinfo` on the top-most `addrinfo` struct:
+
 ```C
 void freeaddrinfo(struct addrinfo *ai);
 ```
 
 ## If getaddrinfo fails can I use `strerror` to print out the error?
 No. Error handling with `getaddrinfo` is a little different:
+
 *  The return value _is_ the error code (i.e. don't use `errno`)
 * Use `gai_strerror` to get the equivalent short English error text:
 
@@ -104,6 +117,7 @@ if(result) {
 Yes! Use the addrinfo structure that is passed into `getaddrinfo` to define the kind of connection you'd like.
 
 For example, to specify stream-based protocols over IPv6:
+
 ```C
 struct addrinfo hints;
 memset(hints, 0, sizeof(hints));

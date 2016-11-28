@@ -43,6 +43,7 @@ int main(int argc, char **argv)
 ```
 
 Example output:
+
 ```
 SENDING: GET / HTTP/1.0
 
@@ -63,19 +64,28 @@ Provided by Web Services at Public Affairs at the University of Illinois
 ## Comment on HTTP request and response
 The example above demonstrates a request to the server using Hypertext Transfer Protocol.
 A web page (or other resources) are requested using the following request:
-```
-GET / HTTP/1.0
 
 ```
-There are four parts (the method e.g. GET,POST,...); the resource (e.g. / /index.html /image.png); the proctocol "HTTP/1.0" and two new lines (\r\n\r\n)
+GET / HTTP/1.0
+```
+There are four parts (the method e.g. GET,POST,...); 
+  
+1. the resource (e.g. / /index.html /image.png);   
+2. the proctocol "HTTP/1.0";  
+3. two new lines (\r\n\r\n)  
 
 
 The server's first response line describes the HTTP version used and whether the request is successful using a 3 digit response code:
+
 ```
 HTTP/1.1 200 OK
 ```
-If the client had requested a non existing file, e.g. `GET /nosuchfile.html HTTP/1.0`
-Then the first line includes the response code is the well-known `404` response code:
+
+If the client had requested a non existing file, e.g. 
+ `GET /nosuchfile.html HTTP/1.0`
+
+then the first line includes the response code is the well-known `404` response code:
+
 ```
 HTTP/1.1 404 Not Found
 ```
