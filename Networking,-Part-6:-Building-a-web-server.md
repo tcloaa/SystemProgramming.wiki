@@ -5,6 +5,7 @@ A web server needs to implement HTTP (Hypertext transfer protocol), which is a s
 We're not going to build a fully compliant web server. Instead we will build the simplest possible web server, using the parts of TCP server that have already been introduced.
 
 First, we'll set up a passive server socket
+
 ```C
  hints.ai_family = AF_INET;
  hints.ai_socktype = SOCK_STREAM;
@@ -12,16 +13,19 @@ First, we'll set up a passive server socket
  getaddrinfo(NULL, "0", &hints, &result); // "0"  = use any port that is free
 ```
 We don't need the timeout after we've finished using the port - it can be reused immediately,
+
 ```C
  int optval = 1;
  setsockopt(sock_fd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
 ```
 Bind the socket to a port on the local machine and start listening for connections
+
 ```C
  bind(sock_fd, result->ai_addr, result->ai_addrlen)
  listen(sock_fd, 10)
 ```
 Now that we've bound to a port, we can find out the actual port number used. Notice we need convert it from network to host byte ordering, (`ntohs`)
+
 ```C
   struct sockaddr_in sin;
   socklen_t socklen = sizeof(sin);

@@ -2,40 +2,43 @@
 
 Integers can be represented in least significant byte first or most-significant byte first. Either approach is reasonable as long as the machine itself is internally consistent. For network communications we need to standardize on agreed format.
 
-`htons(xyz)` returns the 16 bit unsigned integer 'short' value xyz in network byte order.
-`htonl(xyz)` returns the 32 bit unsigned integer 'long' value xyz in network byte order.
+'host to network':
 
-These functions are read as 'host to network'; the inverse functions (ntohs, ntohl) convert network ordered byte values to host-ordered ordering. So, is host-ordering  little-endian or big-endian? The answer is - it depends on your machine! It depends on the actual architecture of the host running the code. If the architecture happens to be the same as network ordering then the result of these functions is just the argument. For x86 machines, the host and network ordering _is_ different.
+* `htons(xyz)` returns the 16 bit unsigned integer 'short' value xyz in network byte order.
+* `htonl(xyz)` returns the 32 bit unsigned integer 'long' value xyz in network byte order.
+
+
+the inverse functions (ntohs, ntohl) convert network ordered byte values to host-ordered ordering. So, is host-ordering  little-endian or big-endian? The answer is - it depends on your machine! It depends on the actual architecture of the host running the code. If the architecture happens to be the same as network ordering then the result of these functions is just the argument. For x86 machines, the host and network ordering _is_ different.
 
 Summary: Whenever you read or write the low level C network structures (e.g. port and address information), remember to use the above functions to ensure correct conversion to/from a machine format. Otherwise the displayed or specified value may be incorrect.
 
-## What are the 'big 4' network calls used to create a server?
+## big 4' ordered network calls to create a TCP server?
 
-The four system calls required to create a TCP server are: `socket`, `bind` `listen` and `accept`. Each has a specific purpose and should be called in the above order
+* `socket`: a descriptor
+	* To create a endpoint for networking communication. A new socket by itself is not particularly useful; though we've specified either a packet or stream-based connections it is not bound to a particular network interface or port. Instead socket returns a network descriptor that can be used with later calls to bind,listen and accept.
+	
+* `bind`: bind the `socket fd` with `port`
+	* The `bind` call associates `an abstract socket` with `an actual network interface and port`. It is possible to call bind on a TCP client however it's unusually unnecessary to specify the outgoing port.
+* `listen`
+	* The `listen` call specifies the queue size for the number of incoming, unhandled connections i.e. that have not yet been assigned a network descriptor by `accept`.
+	* Typical values for a high performance server are 128 or more.
+* `accept`: connect with client
+	* Once the server socket has been initialized the server calls `accept` to wait for new connections. Unlike `socket` `bind` and `listen`, this call will **block** (if there are no new connections, this call will block) and only return when a new client connects.
+
+	* Note the `accept` call returns a new file descriptor. **This file descriptor is specific to a particular client**. It is common programming mistake to use the original server socket descriptor for server I/O and then wonder why networking code has failed.
+
+ 
 
 The port information (used by bind) can be set manually (many older IPv4-only C code examples do this), or be created using `getaddrinfo`
 
 We also see examples of setsockopt later too.
 
-## What is the purpose of calling `socket`?
 
-To create a endpoint for networking communication. A new socket by itself is not particularly useful; though we've specified either a packet or stream-based connections it is not bound to a particular network interface or port. Instead socket returns a network descriptor that can be used with later calls to bind,listen and accept.
 
-## What is the purpose of calling `bind`
+## Why are server sockets `passive`?
+事实，就跟我们写的一样，坐等connection: Server sockets do not actively try to connect to another host; instead they wait for incoming connections. 
 
-The `bind` call associates an abstract socket with an actual network interface and port. It is possible to call bind on a TCP client however it's unusually unnecessary to specify the outgoing port.
-
-## What is the purpose of calling `listen`
-The `listen` call specifies the queue size for the number of incoming, unhandled connections i.e. that have not yet been assigned a network descriptor by `accept`
-Typical values for a high performance server are 128 or more.
-
-## Why are server sockets passive?
-Server sockets do not actively try to connect to another host; instead they wait for incoming connections. Additionally, server sockets are not closed when the peer disconnects. Instead when a remote client connects, it is immediately bumped to an unused port number for future communications.
-
-## What is the purpose of calling `accept`
-Once the server socket has been initialized the server calls `accept` to wait for new connections. Unlike `socket` `bind` and `listen`, this call will block. i.e. if there are no new connections, this call will block and only return when a new client connects.
-
-Note the `accept` call returns a new file descriptor. This file descriptor is specific to a particular client. It is common programming mistake to use the original server socket descriptor for server I/O and then wonder why networking code has failed.
+Additionally, server sockets are not closed when the peer disconnects. Instead when a remote client connects, it is immediately bumped to an unused port number for future communications.
 
 ## What are the gotchas of creating a TCP-server?
 
@@ -51,8 +54,7 @@ Note, ports are per machine- not per process or per user. In other words,  you c
 ## Server code example
 A working simple server example is shown below. Note this example is incomplete - for example it does not close either socket descriptor, or free up memory created by `getaddrinfo`
 
-```C
-
+```c
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,7 +72,7 @@ int main(int argc, char **argv)
     struct addrinfo hints, *result;
     memset(&hints, 0, sizeof(struct addrinfo));
     hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_socktype = SOCK_STREAM;//stream-based, not packet-based in cs241
     hints.ai_flags = AI_PASSIVE;
 
     s = getaddrinfo(NULL, "1234", &hints, &result);
@@ -114,7 +116,7 @@ By default a port is not immediately released when the socket is closed. Instead
 
  To be able to immediately re-use a port, specify `SO_REUSEPORT` before binding to the port.
  
-```C
+```c
 int optval = 1;
 setsockopt(sfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
 

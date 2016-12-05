@@ -1,5 +1,5 @@
 ## What does the following 'exec' example do?
-```C
+```c
 #include <unistd.h>
 #include <fcntl.h> // O_CREAT, O_APPEND etc. defined here
 
@@ -15,6 +15,7 @@ int main() {
    return 0; // Not expected
 }
 ```
+
 There's no error checking in the above code (we assume close,open,chdir etc works as expected).
 * open: will use the lowest available file descriptor (i.e. 1) ; so standard out now goes to the log file.
 * chdir : Change the current directory to /usr/include
@@ -70,11 +71,12 @@ Note we assume that the only reason to get a SIGCHLD event is that a child has f
 A robust implementation would also check for interrupted status and include the above in a loop.
 Read on for a discussion of a more robust implementation.
 
-## How can I asynchronously wait for my child using SIGCHLD? (ADVANCED)
+## Not-best version: using SIGCHILD to asynchronously wait for my child
 
 Warning: This section uses signals which we have not yet fully introduced.
 The parent gets the signal SIGCHLD when a child completes, so the signal handler can wait on the process. A slightly simplified version is shown below.
-```C
+
+```c
 pid_t child;
 
 void cleanup(int signal) {
@@ -99,11 +101,14 @@ int main() {
 ```
 
 The above example however misses a couple of subtle points:
-* More than one child may have finished but the parent will only get one SIGCHLD signal (signals are not queued)
-* SIGCHLD signals can be sent for other reasons (e.g. a child process is temporarily stopped)
+
+1. More than one child may have finished in a short time but the parent will only get one SIGCHLD signal (signals are not queued)
+
+2. SIGCHLD signals can be sent for other reasons (e.g. a child process is temporarily stopped)
 
 A more robust code to reap zombies is shown below.
-```C
+
+```c
 void cleanup(int signal) {
   int status;
   while (waitpid((pid_t) (-1), 0, WNOHANG) > 0) {}

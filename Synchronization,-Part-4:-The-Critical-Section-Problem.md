@@ -87,6 +87,7 @@ With these ideas in mind let's examine another candidate solution that uses a tu
 ## Turn and Flag solutions
 
 Is the following a correct solution to CSP?
+
 ```
 \\ Candidate #4
 raise my flag
@@ -113,10 +114,16 @@ Peterson published his novel and surprisingly simple solution in a 2 page paper 
 
 ```
 \\ Candidate #5
+shared variable turn;
+
 raise my flag
 turn = myid
-wait until your flag is lowered or turn is yourid
+
+
+wait until (your flag is lowered || turn is yourid) //然后我看你
+
 // Do Critical Section stuff
+
 lower my flag
 ```
 
@@ -129,12 +136,15 @@ Link to Peterson's original article pdf:
 ## Was Peterson's solution the first solution?
 
 No, Dekkers Algorithm (1962) was the first provably correct solution. A version of the algorithm is below.
-```
+
+```c
 raise my flag
 while(your flag is raised) :
-   if it's your turn to win :
+   if （turn == you） :
      lower my flag
-     wait while your turn
+     while (turn == you){
+     	wait
+     }
      raise my flag
 // Do Critical Section stuff
 set your turn to win

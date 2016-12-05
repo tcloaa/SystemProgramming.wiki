@@ -2,7 +2,7 @@
 
 The function `getaddrinfo` can convert a human readable domain name (e.g. `www.illinois.edu`) into an IPv4 and IPv6 address. In fact it will return a linked-list of addrinfo structs:
 
-```C
+```c
 struct addrinfo {
     int              ai_flags;
     int              ai_family;
@@ -19,10 +19,10 @@ For example, suppose you wanted to find out the numeric IPv4 address of a webser
 
 We do this in two stages:
  
-1. First use getaddrinfo to build a linked-list of possible connections.   
-2. Secondly use `getnameinfo` to convert the binary address into a readable form.
+1. use `getaddrinfo` to build a linked-list of possible connections.   
+2. use `getnameinfo` to convert the binary address into a readable form.
 
-```C
+```c
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -82,9 +82,9 @@ connect  -- Connect to the remote host using the socket and address information
 The `getaddrinfo` call if successful, creates a linked-list of `addrinfo` structs and sets the given pointer to point to the first one.
 
 
-The socket call creates an outgoing socket and returns a descriptor (sometimes called a 'file descriptor') that can be used with `read` and `write` etc.In this sense it is the network analog of `open` that opens a file stream - except that we haven't connected the socket to anything yet!
+The `socket call` creates an outgoing socket and returns a descriptor (sometimes called a 'file descriptor') that can be used with `read` and `write` etc.In this sense it is the network analog of `open` that opens a file stream - except that we haven't connected the socket to anything yet!
 
-Finally the connect call attempts the connection to the remote machine. We pass the original socket descriptor and also the socket address information which is stored inside the addrinfo structure. There are different kinds of socket address structures (e.g. IPv4 vs IPv6) which can require more memory. So in addition to passing the pointer, the size of the structure is also passed:
+Finally the `connect` call attempts the connection to the remote machine. We pass the original socket descriptor and also the socket address information which is stored inside the addrinfo structure. There are different kinds of socket address structures (e.g. IPv4 vs IPv6) which can require more memory. So in addition to passing the pointer, the size of the structure is also passed:
 
 ```C
 // Pull out the socket address info from the addrinfo struct:
@@ -99,16 +99,16 @@ As part of the clean up code call `freeaddrinfo` on the top-most `addrinfo` stru
 void freeaddrinfo(struct addrinfo *ai);
 ```
 
-## If getaddrinfo fails can I use `strerror` to print out the error?
+## If getaddrinfo fails, can I use `strerror` to print out the error?
 No. Error handling with `getaddrinfo` is a little different:
 
-*  The return value _is_ the error code (i.e. don't use `errno`)
+*  The return value _is_ the error code (i.e. can't use `errno`)
 * Use `gai_strerror` to get the equivalent short English error text:
 
 ```C
 int result = getaddrinfo(...);
 if(result) { 
-   char *mesg = gai_strerror(result); 
+   const char *mesg = gai_strerror(result); 
    ...
 }
 ```
