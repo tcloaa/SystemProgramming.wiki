@@ -8,15 +8,17 @@ From [Wikipedia](http://en.wikipedia.org/wiki/Inode):
 Remember, inodes don't contain filenames--only other file metadata.
 
 ## How can I have the same file appear in two different places in my file system?
-First remember that a file name != the file. Think of the inode as 'the file' and a directory as just a list of names with each name mapped to an inode number. Some of those inodes may be regular file inodes, others may be directory inodes.
+First remember that `a file name != the file`. Think of the inode as 'the file' and a directory as just a list of names with each name mapped to an inode number. Some of those inodes may be regular file inodes, others may be directory inodes.
 
 If we already have a file on a file system we can create another link to the same inode using the 'ln' command
 
 ```
 $ ln file1.txt blip.txt
 ```
-However blip.txt _is_ the same file; if I edit blip I'm editing the same file as 'file1.txt!'
+However blip.txt **is** the same file; if I edit `blip.txt` I'm editing the same file as `file1.txt`.
+
 We can prove this by showing that both file names refer to the same inode:
+
 ```
 $ ls -i file1.txt blip.txt
 134235 file1.txt
@@ -26,16 +28,17 @@ $ ls -i file1.txt blip.txt
 These kinds of links (aka directory entries) are called 'hard links'
 
 The equivalent C call is `link`
-```C
-link(const char *path1, const char *path2);
 
+```c
+//void link(const char *path1, const char *path2);
 link("file1.txt", "blip.txt");
 ```
 
-For simplicity the above examples made hard links inside the same directory however hard links can be created anywhere inside the same filesystem.
+For simplicity the above examples made hard links inside the same directory. Actually, hard links can be created anywhere inside the same filesystem.
 
 ## What happens when I `rm` (remove) a file?
 When you remove a file (using `rm` or `unlink`) you are removing an inode reference from a directory.
+
 However the inode may still be referenced from other directories. In order to determine if the contents of the file are still required, each inode keeps a reference count that is updated whenever a new link is created or destroyed.
 
 ## Case study: Back up software that minimizes file duplication
@@ -53,6 +56,7 @@ The integrity of the file system assumes the directory structure (excluding soft
 Use `chmod`  (short for "change the file mode bits")
 
 There is a system call, `int chmod(const char *path, mode_t mode);` but we will concentrate on the shell command. There's two common ways to use `chmod` ; with an octal value or with a symbolic string:
+
 ```
 $ chmod 644 file1
 $ chmod 755 file2
@@ -62,16 +66,21 @@ $ chmod o-rx file4
 ```
 The base-8 ('octal') digits describe the permissions for each role: The user who owns the file, the group and everyone else. The octal number is the sum of three values given to the three types of permission: read(4), write(2), execute(1)
 
-Example: chmod 755 myfile
+Example: chmod 755 myfile:
+
 * r + w + x = digit
 * user has 4+2+1, full permission
 * group has 4+0+1, read and execute permission
 * all users have 4+0+1, read and execute permission
 
 ## How do I read the permission string from ls?
-Use `ls -l'. 
-Note that the permissions will output in the format 'drwxrwxrwx'. The first character indicates the type of file type. 
+
+Use `ls -l`. 
+
+Note that the permissions will output in the format 'drwxrwxrwx'. The first character indicates the type of file type. (eg.`d` in `drwxrwxrwx`.)
+
 Possible values for the first character:
+
 * (-) regular file
 * (d) directory
 * (c) character device file\

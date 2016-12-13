@@ -26,14 +26,14 @@ Use the stat calls.
 
 For example, to find out when (什么时候) my 'notes.txt' file was last accessed -
 
-```C
+```c
    struct stat s;
    stat("notes.txt", & s);
    printf("Last accessed %s", ctime(s.st_atime));
 ```
 And there are actually three versions of `stat`;
 
-```C
+```c
        int stat(const char *path, struct stat *buf);
        int fstat(int fd, struct stat *buf);
        int lstat(const char *path, struct stat *buf);
@@ -41,7 +41,7 @@ And there are actually three versions of `stat`;
 
 For example you can use `fstat` to find out the meta-information about a file if you already have an file descriptor associated with that file
 
-```C
+```c
    FILE *file = fopen("notes.txt", "r");
    int fd = fileno(file); /* Just for fun - extract the file descriptor from a C FILE struct */
    struct stat s;
@@ -53,7 +53,7 @@ The third call 'lstat' we will discuss when we introduce symbolic links.
 
 In addition to access,creation, and modified times, the stat structure includes the inode number, length of the file and owner information.
 
-```C
+```c
 struct stat {
                dev_t     st_dev;     /* ID of device containing file */
                ino_t     st_ino;     /* inode number */
@@ -71,20 +71,22 @@ struct stat {
            };
 ```
 
-## How do I list the contents of a directory ?
-Let's write our own version of 'ls' to list the contents of a directory.
+## Implement our own version of 'ls'
+Ans: Use `opendir` `readdir` `closedir` as well.
 
-```C
+```c
 //call "ls xxx/xxx/xxx"
 
 #include <stdio.h>
 #include <dirent.h>
 #include <stdlib.h>
 int main(int argc, char **argv) {
+
     if(argc == 1) {
         printf("Usage: %s [directory]\n", *argv);
         exit(0);
     }
+    
     struct dirent *dp;
     DIR *dirp = opendir(argv[1]);
     while ((dp = readdir(dirp)) != NULL) {
@@ -95,11 +97,10 @@ int main(int argc, char **argv) {
     return 0;
 }
 ```
-## How do I read the contents of a directory?
-Ans: Use opendir readdir closedir
-For example, here's a very simple implementation of 'ls' to list the contents of a directory.
+## Implement our own version of 'ls -i'
+Ans: Use `opendir` `readdir` `closedir` as well.
 
-```C
+```c
 #include <stdio.h>
 #include <dirent.h>
 #include <stdlib.h>
@@ -119,12 +120,13 @@ int main(int argc, char **argv) {
 }
 ```
 
-Note: after a call to fork(), either (XOR) the parent or the child can use readdir(), rewinddir() or seekdir(). If both the parent and the child use the above, behavior is undefined.
+Note: after a call to fork(), either (XOR) the parent or the child can use readdir(), rewinddir() or seekdir(). If both the parent and the child use the above, **behavior is undefined**.
 
-## How do I check to see if a file is in the current directory?
+## Implement to see if a file is in the current directory
 For example, to see if a particular directory includes a file (or filename) 'name', we might write the following code. (Hint: Can you spot the bug?)
 
-```C
+```c
+//buggy version
 int exists(char *directory, char *name)  {
     struct dirent *dp;
     DIR *dirp = opendir(directory);
@@ -148,12 +150,15 @@ The fix is to ensure we free up resources in every possible code-path. In the ab
 Note If C supported exception handling this discussion would be unnecessary.
 Imagine your function required several temporary resources that need to be freed before returning.
 How can we write readable code that correctly frees resources under all code paths? Some system programs use `goto` to jump forward into the clean up code, using the following pattern:
-```C
+
+```c
 int f() {
    Acquire resource r1
-   if(...) goto clean_up_r1
+   if(...) 
+   		goto clean_up_r1
    Acquire resource r2
-   if(...) goto clean_up_r2
+   if(...) 
+   		goto clean_up_r2
 
    perform work
 clean_up_r2:
@@ -166,8 +171,9 @@ clean_up_r1:
 Whether this is a good thing or not has led to long rigorous debates that have generally helped system programmers stay warm during the cold winter months. Are there alternatives? Yes! For example using conditional logic, breaking out of do-while loops and writing secondary functions that perform the innermost work. However all choices are problematic and cumbersome as we are attempting to shoe-horn in exception handling in a language that has no inbuilt support for it.
 
 ## What are the gotcha's of using readdir? For example to recursively search directories?
-There are two main gotchas and one consideration:
-The `readdir` function returns "." (current directory) and ".." (parent directory). If you are looking for sub-directories, you need to explicitly exclude these directories.
+There are `2` main gotchas and one consideration:
+
+1. The `readdir` function returns "." (current directory) and ".." (parent directory). If you are looking for sub-directories, you need to explicitly exclude these directories.
 
 For many applications it's reasonable to check the current directory first before recursively searching sub-directories. This can be achieved by storing the results in a linked list, or resetting the directory struct to restart from the beginning.
 
@@ -176,17 +182,21 @@ One final note of caution: `readdir` is not thread-safe! For multi-threaded sear
 See the man page of readdir for more details.
 
 ## How do I determine if a directory entry is a directory?
+
 Ans: Use `S_ISDIR` to check the mode bits stored in the stat structure
 
 And to check if a file is regular file use `S_ISREG`,
 
-```C
+```c
    struct stat s;
    if (0 == stat(name, &s)) {
       printf("%s ", name);
-      if (S_ISDIR( s.st_mode)) puts("is a directory");
-      if (S_ISREG( s.st_mode)) puts("is a regular file");
-   } else {
+      if (S_ISDIR( s.st_mode)) 
+      		puts("is a directory");
+      if (S_ISREG( s.st_mode)) 
+      		puts("is a regular file");
+   } 
+   else {
       perror("stat failed - are you sure I can read this file's meta data?");
    }
 ```

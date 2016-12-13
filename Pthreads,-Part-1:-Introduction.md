@@ -1,3 +1,5 @@
+When a program calls `pthread_create`, a new thread and `stack` are created `inside` the current process.
+
 ## What is a thread?
 A thread is short for 'thread-of-execution'. It represents the sequence of instructions that the CPU has (and will) execute. To remember how to return from function calls, and to store the values of automatic variables and  parameters a thread uses a stack.
 

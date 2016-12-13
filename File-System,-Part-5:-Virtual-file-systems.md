@@ -1,6 +1,8 @@
 ## Virtual file systems
 POSIX systems, such as Linux and Mac OSX (which is based on BSD) include several virtual filesystems that are mounted (available) as part of the file-system. Files inside these virtual filesystems do not exist on the disk; they are generated dynamically by the kernel when a process requests a directory listing.
+
 Linux provides 3 main virtual filesystems
+
 ```
 /dev  - A list of physical and virtual devices (for example network card, cdrom, random number generator)
 /proc - A list of resources used by each process and (by tradition) set of system information
@@ -8,6 +10,7 @@ Linux provides 3 main virtual filesystems
 ```
 ## How do I find out what filesystems are currently available (mounted)?
 Use `mount`
+
 Using mount without any options generates a list (one filesystem per line) of mounted filesystems including networked, virtual and local (spinning disk / SSD-based) filesystems. Here is a typical output of mount
 
 ```
@@ -26,6 +29,7 @@ engr-ews-homes.engr.illinois.edu:/fs1-homes/angrave/linux on /home/angrave type 
 ```
 Notice that each line includes the filesystem type source of the filesystem and mount point.
 To reduce this output we can pipe it into `grep` and only see lines that match a regular expression. 
+
 ```
 >mount | grep proc  # only see lines that contain 'proc'
 proc on /proc type proc (rw)
@@ -38,7 +42,9 @@ $ sudo mount /dev/cdrom /media/cdrom
 $ mount
 $ mount | grep proc
 ```
+
 Examples of virtual files in /proc:
+
 ```
 $ cat /proc/sys/kernel/random/entropy_avail
 $ hexdump /dev/random

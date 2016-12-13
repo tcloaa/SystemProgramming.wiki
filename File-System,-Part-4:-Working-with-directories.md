@@ -2,17 +2,21 @@
 
 Use the `S_ISDIR` macro to check the mode bits in the stat struct:
 
-```C
+```c
 struct stat s;
 stat("/tmp", &s);
-if (S_ISDIR(s.st_mode)) { ... 
+if (S_ISDIR(s.st_mode)) { 
+	... 
+}
 ```
 Note, later we will write robust code to verify that the stat call succeeds (returns 0); if the `stat` call fails, we should assume the stat struct content is arbitrary.
 
 ## How do I recurse into subdirectories?
 
 First a puzzle - how many bugs can you find in the following code?
-```C
+
+```c
+//buggy code
 void dirlist(char *path) {
   
   struct dirent *dp;
@@ -25,36 +29,52 @@ void dirlist(char *path) {
   }
 }
 
-int main(int argc, char **argv) { dirlist(argv[1]); return 0; }
+int main(int argc, char **argv) { 
+	dirlist(argv[1]); 
+	return 0; 
+}
 ```
 Did you find all 5 bugs?
-```C
+
+```c
 // Check opendir result (perhaps user gave us a path that can not be opened as a directory
-if (!dirp) { perror("Could not open directory"); return; }
-// +2 as we need space for the / and the terminating 0
+if (!dirp) { 
+	perror("Could not open directory"); 
+	return; 
+}
+
+// +2, not +1, as we need space for the / and the terminating 0
 char newpath[strlen(path) + strlen(dp->d_name) + 2]; 
+
 // Correct parameter
 sprintf(newpath,"%s/%s", path, dp->d_name); 
+
 // Perform stat test (and verify) before recursing
-if (0 == stat(newpath,&s) && S_ISDIR(s.st_mode)) dirlist(newpath)
+if (0 == stat(newpath,&s) && S_ISDIR(s.st_mode)) 
+	dirlist(newpath)
+
 // Resource leak: the directory file handle is not closed after the while loop
 closedir(dirp);
 ```
 
 
 ## What are symbolic links? How do they work? How do I make one?
-```C
+
+```c
 symlink(const char *target, const char *symlink);
 ```
-To create a symbolic link in the shell use `ln -s`
 
-To read the contents of the link as just a file use `readlink`
+1. To create a symbolic link in the shell use `ln -s`
+2. To read the contents of the link as just a file use `readlink`
+
 ```
+$ ln -s myfile.txt node.txt
 $ readlink myfile.txt
 ../../dir1/notes.txt
 ```
 
 To read the meta-(stat) information of a symbolic link use `lstat` not `stat`
+
 ```C
 struct stat s;
 stat("myfile.txt", &s1); // stat info about  the notes.txt file
@@ -62,12 +82,16 @@ lstat("myfile.txt", &s2); // stat info about the symbolic link
 ```
 
 
-## Advantages of symbolic links
+## Pros & Cons
+Pros:
+
 * Can refer to files that don't exist yet
 * Unlike hard links, can refer to directories as well as regular files
 * Can refer to files (and directories) that exist outside of the current file system
 
-Main disadvantage: Slower than regular files and directories. When the links contents are read, they must be interpreted as a new path to the target file.
+Cons: 
+
+* Slower than regular files and directories. When the links contents are read, they must be interpreted as a new path to the target file.
 
 ## What is `/dev/null` and when is it used?
 

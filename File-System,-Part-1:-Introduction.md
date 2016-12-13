@@ -1,35 +1,21 @@
-
-## Design a file system! What are your design goals?
-The design of a file system is difficult problem because there many high-level design goals that we'd like to satisfy. An incomplete list of ideal goals include:
-
-* Reliable and robust (even with hardware failures or incomplete writes dues to power loss)
-* Access (security) controls
-* Accounting and quotas
-* Indexing and search
-* Versioning and backup capabilities
-* Encryption
-* Automatic compression
-* High performance (e.g. Caching in-memory)
-* Efficient use of storage de-duplication
-
-Not all filesystems natively support all of these goals. For example, many filesystems do not automatically compress rarely-used files
-
 ## What are `.`, `..`, and `...`?
-`.` represents the current directory  `cd .`
+`cd .` 留在本目录
 
-`..` represents your parent directory `cd ..`  
+`cd ..` 去到parent directory
 
-`...` is NOT a valid representation of any directory (this not the grandparent directory)
+`cd ...` 无效！
 
 ## What are absolute and relative paths?
 Absolute paths are paths that start from the `root node` of your directory tree.  
 
+- start with `/`
+- `/Users/[yourname]/Desktop/cs241`
+
 Relative paths are paths that start from `your current position` in the tree.
 
-## What are some examples of relative and absolute paths?
-If you start in your home directory ("~" for short), then `Desktop/cs241` would be a relative path. Its absolute path counterpart might be something like `/Users/[yourname]/Desktop/cs241`.
+- If currenly you are in your home directory ("~" for short), then `Desktop/cs241` would be a relative path
 
-## How do I simplify `a/b/../c/./`?
+## WTF is `a/b/../c/./`?
 Remember that `..` means 'parent folder' and that `.` means 'current folder'.
 
 Example: `a/b/../c/./`  
@@ -44,22 +30,16 @@ Thus, this path can be simplified to `a/c`.
 ## Why make disk blocks the same size as memory pages?
 To support virtual memory, so we can page stuff in and out of memory.
 
-## What information do we want to store for each file?
-* Filename
-* File size
-* Time created, last modified, last accessed
-* Permissions
-* Filepath
-* Checksum
-* File data (inode)
 
 ## What are the traditional permissions: user – group – other permissions for a file?
 Some common file permissions include:  
+
 * 755: `rwx r-x r-x`
 
 user: `rwx`, group: `r-x`, others: `r-x`
 
 User can read, write and execute. Group and others can only read and execute.
+
 * 644: `rw- r-- r--`
 
 user: `rw-`, group: `r--`, others: `r--`
@@ -67,16 +47,26 @@ user: `rw-`, group: `r--`, others: `r--`
 User can read and write. Group and others can only read.
 
 ## What are the the 3 permission bits for a regular file for each role?
-* Read (first bit)  
-* Write (second bit)  
-* Execute (third bit)
+
+* Read R (largest bit)  
+* Write W (second bit)  
+* Execute X (smallest bit)
+
+For each of user/group/world, it owns 3 bits. 
 
 ## What do "644" "755" mean?
 These are examples of permissions in octal format (base 8). Each octal digit corresponds to a different role (user, group, world).
 
-We can read permissions in octal format as follows:  
-* 644 - R/W user permissions, R group permissions, R world permissions  
-* 755 - R/W/X user permissions, R/X group permissions, R/X world permissions
+We can read permissions in octal format as follows: 
+ 
+* 644
+	* user permissions: 6 = 110 = Read && Write = R/W 
+	* group permissions: R = 100
+	* world permissions: R = 100
+* 755
+	* user: R/W/X
+	* group: R/X
+	* world: R/X
 
 ## What is an inode? Which of the above items is stored in the inode?
 From [Wikipedia](http://en.wikipedia.org/wiki/Inode):

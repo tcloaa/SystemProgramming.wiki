@@ -1,6 +1,7 @@
 ## How does the operating system load my process and libraries into memory?
 By mapping the files' contents into the address-space of the process.
-If many programs only need read-access to the same file (e.g. /bin/bash, the C library) then the same physical memory can be shared between multiple processes.
+
+If many programs only need `read-access` to the same file (e.g. /bin/bash, the C library) then `the same physical memory can be shared` between multiple processes.
 
 The same mechanism can be used by programs to directly map files into memory.
 
@@ -13,7 +14,7 @@ The key points to notice are:
 
 This example also shows the preprocessor constants "__LINE__" and "__FILE__" that hold the current line number and filename of the file currently being compiled.
 
-```C
+```c
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -30,6 +31,7 @@ int fail(char *filename, int linenumber) {
   exit(1);
   return 0; /*Make compiler happy */
 }
+
 #define QUIT fail(__FILE__, __LINE__ )
 
 int main() {
@@ -43,7 +45,8 @@ int main() {
   
   void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   printf("Mapped at %p\n", addr);
-  if (addr == (void*) -1 ) QUIT;
+  if (addr == (void*) -1 ) 
+  	QUIT;
   
   int *array = addr;
   array[0] = 0x12345678;
@@ -54,7 +57,7 @@ int main() {
   
 }
 ```
-The contents of our binary file can be listed using hexdump
+The contents of our binary file can be listed using `hexdump`
 
 ```
 $ hexdump data  

@@ -5,7 +5,8 @@ Virtual Memory: https://www.youtube.com/watch?v=qcBIvnQt0Bw
 ## What is Virtual Memory?
 
 In very simple embedded systems and early computers, processes directly access memory i.e. "Address 1234" corresponds to a particular byte stored in a particular part of physical memory.
-In modern systems, this is no longer the case. Instead each process is isolated; and there is a translation process between the address of a particular CPU instruction or piece of data of a process and the actual byte of physical memory ("RAM"). Memory addresses are no longer 'real'; the process runs inside virtual memory. Virtual memory not only keeps processes safe (because one process cannot directly read or modify another process's memory) it also allows the system to efficiently allocate and re-allocate portions of memory to different processes.
+
+In modern systems, this is no longer the case. Instead each process is isolated; and there is a translation process between the address of a particular CPU instruction or piece of data of a process and the actual byte of physical memory ("RAM"). Memory addresses are no longer 'real'; the process runs inside virtual memory. Virtual memory not only keeps processes safe **(because one process cannot directly read or modify another process's memory)** it also allows the system to efficiently allocate and re-allocate portions of memory to different processes.
 
 ## What is the MMU?
 The Memory Management Unit is part of the CPU. It converts a virtual memory address into a physical address. The MMU may also interrupt the CPU if there is currently no mapping from a particular virtual address to a physical address or if the current CPU instruction attempts to write to location that the process only has read-access.
@@ -14,9 +15,9 @@ The Memory Management Unit is part of the CPU. It converts a virtual memory addr
 
 - 1个bit只有0/1
 - 32 bit machine: 每个指针的长度是32bit, 所以有2^32个地址表示方法
-- 所以能表示约4GB range 的地址 
+- 所以能表示约4GB range 的地址
+- (we will be following the standard convention of 1 address can hold 1 byte).
  
-Imagine you had a 32 bit machine. Pointers can hold 32 bits i.e. they can address 2^32 different locations i.e. 4GB of memory (we will be following the standard convention of one address can hold one byte).
 
 Imagine we had a large table - here's the clever part - stored in memory! For every possible address (all 4 billion of them) we will store the 'real' i.e. physical address. Each physical address will need 4 bytes (to hold the 32 bits).
 This scheme would require 16 billion bytes to store all of entries. Oops - our lookup scheme would consume all of the memory that we could possibly buy for our 4GB machine.
@@ -27,10 +28,10 @@ The solution is to chunk memory into small regions called 'pages' and 'frames' a
 A page is a block of virtual memory.  
 A typical block size on Linux operating system is 4KB，所以能表示2^12个地址, though you can find examples of larger blocks.
 
-So rather than talking about individual bytes we can talk about blocks of 4KBs. Each block is called a page. We can also number our pages ("Page 0" "Page 1" etc)
+So rather than talking about individual bytes, we can talk about blocks of 4KBs. Each block is called a page. We can also number our pages ("Page 0" "Page 1" etc)
 
 ## 问: How many pages are there in a 32bit machine (assume page size of 4KB)?
-Answer: 2^32 address / 2^12 = 2^20 pages.
+Answer: 2^32 address / (each page represents 2^12 address) = 2^20 pages.
 
 Remember that 2^10 is 1024, so 2^20 is a bit more than one million.
 
@@ -45,6 +46,7 @@ If a 32 bit machine has 2^32 (4GB) of RAM, then there will be the same number of
 
 ## What is a page table and how big is it?
 A page table is a mapping between a page to the frame.
+
 For example Page 1 might be mapped to frame 45, page 2 mapped to frame 30. Other frames might be currently unused or assigned to other running processes, or used internally by the operating system.
 
 A simple page table is just an array, `int frame = table[ page_num ];`
