@@ -32,6 +32,7 @@ So now you are thinking about breaking one of the coffman conditions. We have
 - Circular Wait
 
 Well we can't have two philosophers use a fork at the same time, mutual exclusion is out of the picture. In our current, simple model, we can't have the philosopher let go of the mutex lock once he/she has a hold of it, so we will take this solution out right now -- there are some notes at the bottom of the page about this solution. Let's break Hold and Wait!
+
 ````C
 void* philosopher(void* forks){
      info phil_info = forks;

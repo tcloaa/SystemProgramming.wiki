@@ -1,3 +1,22 @@
+<<<<<<< HEAD
+=======
+
+## Design a file system! What are your design goals?
+The design of a file system is difficult problem because there many high-level design goals that we'd like to satisfy. An incomplete list of ideal goals include:
+
+* Reliable and robust (even with hardware failures or incomplete writes due to power loss)
+* Access (security) controls
+* Accounting and quotas
+* Indexing and search
+* Versioning and backup capabilities
+* Encryption
+* Automatic compression
+* High performance (e.g. Caching in-memory)
+* Efficient use of storage de-duplication
+
+Not all filesystems natively support all of these goals. For example, many filesystems do not automatically compress rarely-used files
+
+>>>>>>> 60fd05ee2b76e648bf06d0d191cc885e8bd2cb43
 ## What are `.`, `..`, and `...`?
 `cd .` 留在本目录
 

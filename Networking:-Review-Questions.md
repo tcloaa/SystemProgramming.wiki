@@ -10,15 +10,12 @@ What is a socket?
 
 ## Q2 
 
-@MCQ
 What is special about listening on port 1000 vs port 2000?
-Think about security. @HINT
-Correct! Root privileges are required to listen to ports below 1024. @EXP
+
 - Port 2000 is twice as slow as port 1000
 - Port 2000 is twice as fast as port 1000
-- Port 1000 requires root privileges @ANS
+- Port 1000 requires root privileges
 - Nothing
-@END
 
 
 ## Q3 
@@ -40,15 +37,12 @@ Which common protocol is stream-based and will resend data if packets are lost?
 What is the SYN ACK ACK-SYN handshake?
 
 ## Q9
-@MCQ Which one of the following is NOT a feature of TCP? 
-Nice! https://en.wikipedia.org/wiki/OSI_model @EXP
-No hint available. @HINT
+Which one of the following is NOT a feature of TCP? 
 - Packet re-ordering
 - Flow control
 - Packet re-tranmission
 - Simple error detection
-- Encryption @ANS
-@END
+- Encryption
 
 ## Q10
 What protocol uses sequence numbers? What is their initial value? And why?
