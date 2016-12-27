@@ -12,21 +12,26 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[Pipe: Review Questions]]
 * [[Filesystem: Review Questions]]
 * [[Networking: Review Questions]]
-* [[Signals: Review Questions]] (todo)
-* [[System Programming Jokes]]
+* [[Signals: Review Questions]]
 
 ## C Programming
 * [[HW0]]
 * [[C Programming, Part 1: Introduction]]
 * [[C Programming, Part 2: Text Input And Output]]
 * [[C Programming, Part 3: Common Gotchas]]
-* [[C Programming, Part 4: Debugging]]
+* [[C Programming, Part 4: Strings and Structs]]
+* [[C Programming, Part 5: Debugging]]
 * [[ Programming Tricks, Part 1 ]]
 
 ## Memory Allocation
 * [[Memory, Part 1: Heap Memory Introduction]]
 * [[Memory, Part 2: Implementing a Memory Allocator]]
 * [[Memory, Part 3: Smashing the Stack Example]]
+
+## HW0/Resources
+* [[HW0]]
+* [[Informal Glossary of basic terms|#Informal Glossary]]
+* [[Programming Tricks, Part 1 ]]
 
 ## Fork, Process
 * [[Forking, Part 1: Introduction]]
@@ -37,7 +42,6 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ Signals, Part 2: Pending Signals and Signal Masks ]]
 * [[ Signals, Part 3: Raising signals ]]
 * [[ Signals, Part 4: Sigaction ]]
-
 
 ## Thread
 * [[Pthreads, Part 1: Introduction]]
@@ -55,7 +59,7 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[Synchronization, Part 9: The Reader Writer Problem (part 2)]]
 * [[Deadlock, Part 1: Resource Allocation Graph]]
 * [[Deadlock, Part 2: Deadlock Conditions]]
-* [Dining Philosophers](https://github.com/angrave/SystemProgramming/wiki/Dining-Philosphers)
+* [[Dining Philosophers]]
 
 
 ## Virtual Memory
@@ -88,9 +92,8 @@ Warning these are good practice but not comprehensive. The CS241 final assumes y
 * [[ File System, Part 8: Removing preinstalled malware from an Android device ]]
 * [[ File System, Part 8: Disk blocks example ]]
 
-
 ## Miscellaneous
 * [[ RPC, Part 1: Introduction to Remote Procedure Calls ]]
 * [[ POSIX, Part 1: Error handling]]
-* [[Files, Part 1: Working with files]]
+* [[Files, Part 1: fseek]]
 * [[ Nonblocking I O, select(), and epoll ]]

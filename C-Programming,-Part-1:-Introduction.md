@@ -2,11 +2,10 @@
 * Keep reading for the quick crash-course to C Programming below
 * Then see the [[C Gotchas wiki page|C Programming, Part 3: Common Gotchas]].
 * And learn about [[text I/O|C Programming, Part 2: Text Input And Output]].
-* Kick back relax with [Lawrence's intro videos](http://cs-education.github.io/sys/#)
-* ^ and the same link includes a virtual machine-in-a-browser you can play with
-* Or current CS241 students may wish to review some old CS241 slides [CS241 2013 Slides](https://subversion.ews.illinois.edu/svn/sp16-cs241/_shared/past_lectures/) (requires logon)
+* Kick back relax with [Lawrence's intro videos](http://cs-education.github.io/sys/#) (Also there is a virtual machine-in-a-browser you can play with!)
 
 # External resources
+* [Learn X in Y](https://learnxinyminutes.com/docs/c/) (Highly recommended to skim through!)
 * [C for C++/Java Programmers](http://www.ccs.neu.edu/course/com3620/parent/C-for-Java-C++/c-for-c++-alt.html)
 * [C Tutorial by Brian Kernighan](http://www.lysator.liu.se/c/bwk-tutor.html)
 * [c faq](http://c-faq.com/)
@@ -28,31 +27,44 @@ int main(void) {
     return 0; 
 }
 ```
-## Why do we use '`#include stdio.h`'?
-We're lazy! We don't want to declare the `printf` function. It's already done for us inside the file '`stdio.h`'. The #include includes the text of the file as part of our file to be compiled.
+## Why do we use '`#include <stdio.h>`'?
+We're lazy! We don't want to declare the `printf` function. It's already done for us inside the file '`stdio.h`'. The `#include` includes the text of the file as part of our file to be compiled.
+
+Specifically, the `#include` directive takes the file `stdio.h` (which stands for **st**an**d**ard **i**nput and **o**utput) located somewhere in your operating system, copies the text, and substitutes it where the `#include` was.
 
 ## How are C strings represented?
-As characters in memory.  The end of the string includes a NULL (0) byte. So "ABC" requires four(4) bytes. The only way to find out the length of a C string is to keep reading memory until you find the NULL byte. C characters are always exactly one byte each.
+They are represented as characters in memory.  The end of the string includes a NULL (0) byte. So "ABC" requires four(4) bytes `['A','B','C','\0']`. The only way to find out the length of a C string is to keep reading memory until you find the NULL byte. C characters are always exactly one byte each.
 
-When you write a string literal `"ABC"` in an expression the string literal evaluates to a char pointer (char *), which points to the first byte/char of the string.  This means `ptr` in the example below will hold the memory address of the first character in the string.
+When you write a string literal `"ABC"` in an expression the string literal evaluates to a char pointer (`char *`), which points to the first byte/char of the string.  This means `ptr` in the example below will hold the memory address of the first character in the string.
 ```C
 char *ptr = "ABC"
 ```
 
 
 ## How do you declare a pointer? 
-A pointer refers to a memory address. The type of the pointer is useful - it tells the compiler how many bytes need to be read/written.
-```
+A pointer refers to a memory address. The type of the pointer is useful - it tells the compiler how many bytes need to be read/written. You can declare a pointer as follows.
+```C
 int *ptr1;
 char *ptr2;
 ```
 
+Due to C's grammar, a `int*` or any pointer is not actually its own type. You have to precede each pointer variable with an asterisk. As a common gotcha, the following
+```C
+int* ptr3, ptr4;
+```
+Will only declare `*ptr3` as a pointer. `ptr4` will actually be a regular int variable. To fix this declaration, keep the `*` preceding to the pointer
+```C
+int *ptr3, *ptr4;
+```
+
 ## How do you use a pointer to read/write some memory?
-if 'p' is a pointer then use "*p" to write to the memory address(es) pointed to by p.
+Let's say that we declare a pointer `int *ptr`. For the sake of discussion, let's say that `ptr` points to memory address `0x1000`. If we want to write to a pointer, we can deference and assign `*ptr`.
+
 ```C
 *ptr = 0; // Writes some memory.
 ``` 
-The number of bytes written depends on the pointer type.
+
+What C will do is take the type of the pointer which is an `int` and writes `sizeof(int)` bytes from the start of the pointer, meaning that bytes `0x1000`, `0x1004`, `0x1008`, `0x100a` will all be zero. The number of bytes written depends on the pointer type. It is the same for all primitive types but structs are a little different.
 
 ## What is pointer arithmetic?
 You can add an integer to a pointer. However the pointer type is used to determine how much to increment the pointer. For char pointers this is trivial because characters are always one byte:
@@ -73,11 +85,33 @@ return 0;
 ```
 Because pointer arithmetic in C is always automatically scaled by the size of the type that is pointed to, you can't perform pointer arithmetic on void pointers.
 
+You can think of pointer arithmetic in C as essentially doing the following
+
+If I want to do
+```C
+int *ptr1 = ...;
+int *offset = ptr1 + 4;
+```
+
+Think
+```C
+int *ptr1 = ...;
+char *temp_ptr1 = (char*) ptr1;
+int *offset = (int*)(temp_ptr1 + sizeof(int)*4);
+```
+To get the value. **Every time you do pointer arithmetic, take a deep breath and make sure that you are shifting over the number of bytes you think you are shifting over.**
+
 ## What is a void pointer?
-A pointer without a type (very similar to a void variable). You can think of this as a raw pointer, or just a memory address. You cannot directly read or write to it because the void type does not have a size.
+A pointer without a type (very similar to a void variable). Void pointers are used when either a datatype you're dealing with is unknown or when you're interfacing C code with other programming languages. You can think of this as a raw pointer, or just a memory address. You cannot directly read or write to it because the void type does not have a size. For Example
 
-This is often used when either a datatype you're dealing with is unknown or when you're interfacing C code with other programming languages.
+```C
+void *give_me_space = malloc(10);
+char *string = give_me_space;
+```
+This does not require a cast because C automatically promotes `void*` to its appropriate type.
+**Note:**
 
+gcc and clang are not total ISO-C compliant, meaning that they will let you do arithmetic on a void pointer. They will treat it as a char pointer but do not do this because it may not work with all compilers!
 
 ## Does `printf` call write or does write call `printf`?
 `printf` calls `write`. `printf` includes an internal buffer so, to increase performance `printf` may not call `write` everytime you call `printf`. `printf` is a C library function. `write` is a system call and as we know system calls are expensive. On the other hand `printf` uses a buffer which suits our needs better at that point
@@ -125,7 +159,7 @@ cat output.txt
 More complicated way: close(1) and then use open to re-open the file descriptor.
 See [[http://cs-education.github.io/sys/#chapter/0/section/3/activity/0]]
 ## What's the difference between a pointer and an array? Give an example of something you can do with one but not the other.
-```
+```C
 char ary[] = "Hello";
 char *ptr = "Hello";
 ```
@@ -142,13 +176,13 @@ printf("%p : %s\n", ptr, ptr);
 The array is mutable, so we can change its contents (be careful not to write bytes beyond the end of the array though). Fortunately 'World' is no longer than 'Hello"
 
 In this case, the char pointer `ptr` points to some read only memory (where the statically allocated string literal is stored), so we cannot change those contents.
-```
+```C
 strcpy(ary, "World"); // OK
 strcpy(ptr, "World"); // NOT OK - Segmentation fault (crashes)
 
 ```
 We can, however, unlike the array, we change `ptr` to point to another piece of memory,
-```
+```C
 ptr = "World"; // OK!
 ptr = ary; // OK!
 ary = (..anything..) ; // WONT COMPILE
@@ -162,6 +196,17 @@ What to take away from this is that pointers * can point to any type of memory w
 ## `sizeof()` returns the number of bytes. So using above code, what is sizeof(ary) and sizeof(ptr)?
 `sizeof(ary)`: `ary` is an array. Returns the number of bytes required for the entire array (5 chars + zero byte = 6 bytes)
 `sizeof(ptr)`: Same as sizeof(char *). Returns the number bytes required for a pointer (e.g. 4 or 8 for a 32 bit or 64 bit machine)
+
+`sizeof` is a special operator. Really it's something the compiler substitutes in before compiling the program because the size of all types is known at compile time. When you have `sizeof(char*)` that takes the size of a pointer on your machine (8 bytes for a 64 bit machine and 4 for a 32 bit and so on). When you try `sizeof(char[])`, the compiler looks at that and substitutes the number of bytes that the **entire** array contains because the total size of the array is known at compile time.
+
+```C
+char str1[] = "will be 11";
+char* str2 = "will be 8";
+sizeof(str1) //11 because it is an array
+sizeof(str2) //8 because it is a pointer
+```
+
+Be careful, using sizeof for the length of a string!
 
 ## Which of the following code is incorrect or correct and why?
 ```C
@@ -278,3 +323,19 @@ real gravity = 10;
 typedef struct link link_t; 
 //With structs, include the keyword 'struct' as part of the original types
 ```
+
+In this class, we regularly typedef functions. A typedef for a function can be this for example
+
+```C
+typedef int (*comparator)(void*,void*);
+
+int greater_than(void* a, void* b){
+    return a > b;
+}
+comparator gt = greater_than;
+```
+
+This declares a function type comparator that accepts two `void*` params and returns an integer.
+
+## Wow that was a lot of C
+Don't worry more to come!

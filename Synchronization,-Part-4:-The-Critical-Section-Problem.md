@@ -117,6 +117,7 @@ Peterson published his novel and surprisingly simple solution in a 2 page paper 
 shared variable turn;
 
 raise my flag
+<<<<<<< HEAD
 turn = myid
 
 
@@ -124,6 +125,11 @@ wait until (your flag is lowered || turn is yourid) //然后我看你
 
 // Do Critical Section stuff
 
+=======
+turn = your_id
+wait until your flag is lowered and turn is yourid
+// Do Critical Section stuff
+>>>>>>> bcbd8bfdef69b3dbd950a4764aaded32bb5f19fb
 lower my flag
 ```
 
